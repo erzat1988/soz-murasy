@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сөз мұрасы</title>
+<meta name="claude:search" content="Сөз мұрасы: авторлық құқығы өткен қазақ ақын-жазушыларының онлайн кітапханасы. Жыраулардан Абайға, Алаш қайраткерлеріне дейін 50 автор дәуірлер бойынша «Ғасырлар жолы» уақыт сызығында тұрады, шығармаларын оқып, әр шығарма соңындағы сұрақтарға жауап беріп ұпай жинайсың. Түрлі түсті дәуір жолақтары, қазақ ою-өрнегі, үлкен дәйексөздер; онлайн кітапхана, әдеби мұра, хрестоматия сияқты.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400;1,7..72,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1013);--ink:light-dark(#111216,#ececef);--mute:light-dark(#5d606b,#a2a5b0);--line:light-dark(#e6e6ea,#262830);--soft:light-dark(#f4f4f6,#17181d);
+--jyr:#c63a1d;--zar:#0e6b74;--abai:#1d3fc4;--alash:#e3a400;--folk:#8a4b2a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-padding-top:80px}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0;font-weight:900}
+h1{font-size:clamp(34px,5.4vw,60px)}
+h2{font-size:clamp(26px,3.4vw,40px)}
+h3{font-size:19px;font-weight:700}
+p{margin:0}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 20px;background:var(--soft);font-weight:500}
+button:hover{filter:brightness(.95)}
+button.ink{background:var(--ink);color:var(--bg)}
+button.wh{background:#fff;color:#111216}
+button.ghost{background:none;border:1.5px solid currentColor}
+:focus-visible{outline:3px solid var(--abai);outline-offset:2px}
+input{font-size:16px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);padding:10px 16px;min-height:44px;width:100%}
+.band{padding-block:clamp(36px,6vw,84px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mute{color:var(--mute)}.small{font-size:14px}
+[hidden]{display:none!important}
+.scroll{overflow-x:auto}
+
+/* header */
+header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:18px;padding:10px max(5vw,16px);max-width:none}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;text-decoration:none;margin-right:auto;white-space:nowrap}
+.logo svg{width:36px;height:36px}
+nav{display:flex;gap:4px}
+nav a{text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:500}
+nav a.on,nav a:hover{background:var(--soft)}
+.srch{position:relative;width:min(280px,32vw)}
+.srch .res{position:absolute;top:calc(100% + 6px);right:0;width:min(420px,92vw);background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -20px #0006;padding:6px;max-height:60vh;overflow:auto}
+.srch .res a{display:block;padding:10px 12px;border-radius:12px;text-decoration:none}
+.srch .res a:hover,.srch .res a:focus{background:var(--soft)}
+.srch .res small{display:block;color:var(--mute)}
+@media(max-width:760px){header .wrap{flex-wrap:wrap;gap:8px}nav{order:3;width:100%;overflow-x:auto}.srch{width:auto;flex:1}.logo span{display:none}}
+
+/* hero */
+.hero{color:#fff;position:relative;overflow:hidden;transition:background .5s}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:center;position:relative;z-index:1}
+.hero blockquote{margin:0;font:italic 500 clamp(26px,3.4vw,44px)/1.14 Literata,Georgia,serif;white-space:pre-line}
+.hero .who{margin-top:22px;font-weight:700;font-size:18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.hero .who a{text-decoration:none;border-bottom:2px solid #fff8}
+.hero .orn{width:100%;max-width:320px;justify-self:center;aspect-ratio:1}
+.hero .orn svg{width:100%;height:100%}
+.hero .orn g.r{transform-origin:200px 200px;animation:rot 120s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.hstats{display:flex;gap:clamp(18px,4vw,48px);flex-wrap:wrap;margin-top:26px;padding-top:16px;border-top:1px solid #ffffff40}
+.hstats b{display:block;font-size:clamp(24px,3vw,36px);font-weight:900;line-height:1}
+.hstats span{opacity:.85;font-size:14px}
+.qnav{display:flex;gap:8px;margin-top:18px}
+.qnav button{min-width:44px;padding:0;background:#ffffff26;color:#fff;font-size:20px}
+.qdots{display:flex;gap:6px;align-items:center;margin-left:8px}.qdots i{width:8px;height:8px;border-radius:50%;background:#ffffff55}.qdots i.on{background:#fff}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero .orn{max-width:150px;order:-1;justify-self:start}}
+.hero.dark{color:#111216}.hero.dark .hstats{border-color:#0003}.hero.dark .qnav button{background:#0001;color:#111216}.hero.dark .qdots i{background:#0003}.hero.dark .qdots i.on{background:#111216}.hero.dark .who a{border-color:#0005}
+
+/* scenes & portraits */
+.scn{position:absolute;left:0;right:0;bottom:0;pointer-events:none}
+.scn svg{width:100%;height:100%;display:block}
+.hero{padding-top:clamp(28px,4vw,52px);padding-bottom:clamp(90px,11vw,150px)}
+.hero .scn{height:clamp(120px,15vw,200px)}
+.hero .orn{position:relative}
+.hero .orn .ph{position:absolute;inset:21%;border-radius:50%;overflow:hidden;box-shadow:0 0 0 6px #fff,0 30px 60px -20px #000a;background:#fff}
+.hero.dark .orn .ph{box-shadow:0 0 0 6px #111216,0 30px 60px -20px #000a}
+.ph img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;filter:grayscale(1) contrast(1.08);display:block}
+.ahero{position:relative;overflow:hidden;padding-bottom:clamp(150px,18vw,230px)}
+.ahero .wrap{position:relative;z-index:1}
+.ahero .scn{height:clamp(170px,22vw,290px)}
+.ahero .ph{width:clamp(130px,18vw,220px);aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 0 6px #fff,0 30px 60px -20px #000a;background:#fff}
+.ahero.dark .ph{box-shadow:0 0 0 6px #111216,0 30px 60px -20px #000a}
+.ahero .cap{font-size:12px;opacity:.75;margin-top:10px;text-align:center}
+.eban{position:relative;height:clamp(170px,22vw,260px);border-radius:28px;overflow:hidden;margin-bottom:26px;color:#fff}
+.eban.dark{color:#111216}
+.eban svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.eban .t{position:absolute;left:clamp(18px,3vw,34px);top:clamp(16px,2.6vw,30px);right:20px}
+.eban .t small{display:block;font-weight:700;font-size:15px;opacity:.9;margin-bottom:6px}
+.eban h2{font-size:clamp(28px,4vw,48px)}
+.card .ph{width:64px;height:64px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px var(--c)}
+/* timeline */
+.tl{position:relative;height:var(--h,420px);margin-top:20px}
+.tl .eb{position:absolute;top:0;bottom:30px;opacity:.1;border-radius:14px}
+.tl .el{position:absolute;top:8px;font-weight:700;font-size:14px;padding-left:10px}
+.tl .ax{position:absolute;left:0;right:0;bottom:0;height:30px;border-top:1.5px solid var(--ink)}
+.tl .tk{position:absolute;bottom:0;font-size:13px;color:var(--mute);transform:translateX(-50%)}
+.tl .tk:before{content:"";position:absolute;left:50%;top:-8px;height:8px;border-left:1.5px solid var(--ink)}
+.tl a{position:absolute;height:22px;display:flex;align-items:center;text-decoration:none;font-size:13px;font-weight:500;white-space:nowrap}
+.tl a i{position:absolute;left:0;right:0;top:50%;height:8px;margin-top:-4px;border-radius:9px}
+.tl a i.ap{background:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 10px)!important}
+.tl a span{position:relative;left:0;top:-12px;font-size:12px;background:var(--bg);padding:0 4px;border-radius:4px}
+.tl a:hover span,.tl a:focus span{text-decoration:underline}
+.tl a b{position:absolute;right:-6px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;border:2px solid var(--bg)}
+.tl a.pt{height:22px;gap:6px}.tl a.pt b{position:static;flex:none;width:12px;height:12px;margin:0;border:2.5px solid}.tl a.pt span{position:static;font-size:12.5px;background:none;padding:0}
+.tlhint{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:14px;color:var(--mute)}
+
+/* eras */
+.era{border-top:10px solid var(--c)}
+.era .head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;margin-bottom:24px}
+.era .head small{display:block;font-weight:700;color:var(--c);font-size:15px;margin-bottom:8px}
+.era .head p{color:var(--mute);margin-top:12px;max-width:60ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.card{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;text-decoration:none;padding:14px;border-radius:20px;background:var(--soft);transition:transform .15s}
+.card:hover,.card:focus{transform:translateY(-3px)}
+.card svg{width:64px;height:64px}
+.card b{display:block;font-size:17px;line-height:1.2}
+.card small{display:block;color:var(--mute);font-size:14px}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;margin-top:6px;background:var(--c);color:#fff}
+.pill.soon{background:none;color:var(--mute);border:1px solid var(--line)}
+.pill.dk{color:#111216}
+
+/* ladder */
+.ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:end}
+.ladder div{border-radius:16px 16px 4px 4px;padding:14px;display:grid;gap:4px;align-content:end;color:#fff}
+.ladder b{font-size:clamp(16px,2vw,22px);font-weight:900}
+.ladder span{font-size:13px;opacity:.9}
+.ladder div.me{outline:4px solid var(--ink);outline-offset:3px}
+@media(max-width:600px){.ladder{grid-template-columns:minmax(0,1fr)}.ladder div{height:auto!important;border-radius:14px}}
+
+/* author */
+.ahero{color:#fff}
+.ahero.dark{color:#111216}
+.ahero .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,4vw,44px);align-items:center}
+.ahero svg.m{width:clamp(110px,16vw,190px);height:clamp(110px,16vw,190px)}
+.ahero .yrs{font-size:clamp(18px,2.2vw,24px);font-weight:500;opacity:.9;margin-top:10px}
+.ahero p.bio{margin-top:16px;max-width:62ch;font-size:17px;opacity:.95}
+.crumb{font-size:14px;margin-bottom:14px;opacity:.9}.crumb a{text-decoration:none;border-bottom:1px solid currentColor}
+@media(max-width:600px){.ahero .wrap{grid-template-columns:minmax(0,1fr)}}
+.wl{display:grid;gap:2px}
+.wl a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 12px;border-bottom:1px solid var(--line);text-decoration:none;border-radius:10px}
+.wl a:hover,.wl a:focus{background:var(--soft)}
+.wl a b{font-weight:500;font-size:17px}
+.wl a small{color:var(--mute);font-size:13px;white-space:nowrap}
+.wl a .ok{color:var(--abai);font-weight:700}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:40px;padding:0 16px;background:var(--soft)}
+.chip.on{background:var(--ink);color:var(--bg)}
+.empty{border:2px dashed var(--line);border-radius:24px;padding:clamp(24px,5vw,48px);display:grid;gap:12px;justify-items:start}
+
+/* reader */
+.rd{max-width:760px;margin:0 auto}
+.rd .meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:10px 0 28px}
+.rd .meta a{font-weight:700;text-decoration:none;color:var(--c)}
+article{font:var(--fs,20px)/1.75 Literata,Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere}
+article sup{font-size:.6em;color:var(--c);font-family:Rubik,sans-serif;font-weight:700}
+.notes{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);font-size:15px;color:var(--mute)}
+.notes ol{margin:8px 0 0;padding-left:22px}
+.src{margin-top:22px;font-size:14px;color:var(--mute)}
+.fs button{min-width:44px;padding:0 12px}
+.pn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:40px}
+.pn a{padding:16px;border-radius:18px;background:var(--soft);text-decoration:none;display:grid;gap:2px}
+.pn a small{color:var(--mute)}
+.pn a:last-child{text-align:right}
+
+/* quiz */
+.quiz{margin-top:44px;border-radius:28px;padding:clamp(20px,4vw,36px);background:var(--c);color:#fff;display:grid;gap:22px}
+.quiz.dark{color:#111216}
+.quiz h2{font-size:clamp(24px,3vw,32px)}
+.qq{display:grid;gap:12px}
+.qq p{font:italic 20px/1.5 Literata,serif}
+.qq .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.qq .opts button{border-radius:14px;background:#ffffff26;color:inherit;text-align:left;min-height:48px;font-weight:500}
+.quiz.dark .qq .opts button{background:#0000001a}
+.qq .opts button.sel{background:#fff;color:#111216}
+.qq .opts button.right{background:#fff;color:#111216;box-shadow:inset 0 0 0 3px #1fa35a}
+.qq .opts button.wrong{background:#00000040;color:inherit;text-decoration:line-through}
+@media(max-width:520px){.qq .opts{grid-template-columns:minmax(0,1fr)}}
+.res{font-size:18px;font-weight:700}
+
+/* rating */
+.mecard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;background:var(--soft);border-radius:28px;padding:clamp(20px,4vw,36px)}
+@media(max-width:700px){.mecard{grid-template-columns:minmax(0,1fr)}}
+.big{font-size:clamp(44px,7vw,80px);font-weight:900;line-height:1}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--abai)}
+.lb{display:grid;gap:6px}
+.lr{display:grid;grid-template-columns:44px minmax(0,1fr) auto 70px;gap:14px;align-items:center;padding:12px 16px;border-radius:16px;background:var(--soft)}
+.lr .n{font-weight:900;font-size:18px;color:var(--mute)}
+.lr .t{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;color:#fff;white-space:nowrap}
+.lr .v{font-weight:900;text-align:right;font-size:18px}
+.lr.me{background:var(--ink);color:var(--bg)}
+@media(max-width:520px){.lr{grid-template-columns:30px minmax(0,1fr) 56px}.lr .t{display:none}}
+.join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
+.join label{display:grid;gap:6px;font-weight:500;font-size:14px}
+.note{font-size:14px;color:var(--mute);max-width:70ch}
+
+footer{border-top:1px solid var(--line);padding:28px max(5vw,16px);font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+/* account */
+.acct{display:flex;align-items:center;gap:8px}.acct:empty{display:none}
+.acct button{min-height:40px;padding:0 16px;white-space:nowrap}
+.acct .me{display:flex;align-items:center;gap:8px;max-width:180px}.acct .me span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av{width:28px;height:28px;border-radius:50%;background:#1d3fc4;color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.menu{position:absolute;right:0;top:calc(100% + 8px);background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:6px;display:grid;min-width:200px;box-shadow:0 20px 40px -20px #0006;z-index:12}
+.menu a,.menu button{display:block;text-align:left;text-decoration:none;padding:10px 14px;border-radius:10px;background:none;min-height:0;font-weight:500}
+.menu a:hover,.menu button:hover{background:var(--soft)}
+.modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:30;padding:16px}
+.modal .box{background:var(--bg);color:var(--ink);border-radius:26px;padding:clamp(20px,4vw,32px);width:min(430px,100%);display:grid;gap:14px;max-height:calc(100dvh - 32px);overflow:auto}
+.modal h2{font-size:26px}.modal label{display:grid;gap:6px;font-weight:500;font-size:14px}
+.modal .tabs{display:flex;gap:6px;background:var(--soft);border-radius:999px;padding:4px}.modal .tabs button{flex:1;min-height:38px;background:none}.modal .tabs button.on{background:var(--bg);box-shadow:0 1px 3px #0002}
+.modal .ck{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;font-weight:400}.modal .ck input{width:20px;height:20px;min-height:0;margin-top:2px}
+.modal .er{color:#c0392b;font-size:14px;min-height:1em}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:15px;z-index:20;max-width:calc(100% - 32px)}
+#load{padding:80px 16px;text-align:center;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="#"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#1d3fc4"/><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M50 78V52C50 36 38 28 29 33C21 37 23 49 31 49C37 49 37 41 33 41M50 52C50 36 62 28 71 33C79 37 77 49 69 49C63 49 63 41 67 41"/></g></svg><span>Сөз мұрасы</span></a>
+  <nav><a href="#" data-nav="home">Авторлар</a><a href="#bilgir" data-nav="bilgir">Білгірлер</a><a href="#about" data-nav="about">Жоба туралы</a></nav>
+  <div class="acct" id="acct" style="position:relative"></div>
+  <div class="srch"><input id="q" type="search" placeholder="Автор немесе шығарма" aria-label="Іздеу" autocomplete="off"><div class="res" id="qres" hidden></div></div>
+</div></header>
+
+<main id="app"><div id="load">Мұра жүктелуде…</div></main>
+
+<footer><div class="wrap"><span>Сөз мұрасы · авторлық құқығы өткен қазақ әдебиеті</span><span>Мәтіндер: Уикиқайнар (CC BY-SA 4.0), «Абай әлемі», Internet Archive · Фотолар: Wikimedia Commons · <a href="#privacy">Құпиялылық</a></span></div></footer>
+<div id="toast" hidden></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)};
+const ERC={jyr:'#c63a1d',zar:'#0e6b74',abai:'#1d3fc4',alash:'#e3a400',folk:'#8a4b2a'};
+const DARK={alash:1};
+const TITLES=[['Шәкірт',0],['Зерделі',100],['Білгір',300],['Шешен',700],['Ақылман',1500]];
+const TCOL=['#8a4b2a','#0e6b74','#1d3fc4','#c63a1d','#7a5a00'];
+const QUOTES=[
+ ['abai','Ғылым таппай мақтанба,\nОрын таппай баптанба.','Ғылым таппай мақтанба'],
+ ['ybyrai','Кел, балалар, оқылық,\nОқығанды көңілге\nЫқыласпен тоқылық!','Кел, балалар, оқылық'],
+ ['magzhan','Мен жастарға сенемін!','Мен жастарға сенемін'],
+ ['abai','Әсемпаз болма әрнеге,\nӨнерпаз болсаң, арқалан.\nСен де — бір кірпіш, дүниеге\nКетігін тап та, бар қалан!','Әсемпаз болма әрнеге'],
+ ['ahmet','Ақырын жүріп, анық бас,\nЕңбегің кетпес далаға.','Ақырын жүріп, анық бас'],
+ ['abai','Жасымда ғылым бар деп ескермедім,\nПайдасын көре тұра тексермедім.','Жасымда ғылым бар деп']
+];
+const APPROX={asan:[1370,1450],qaztugan:[1420,1480],jiembet:[1570,1640],margaska:[1600,1670]};
+
+/* ---------- ornaments ---------- */
+const HORN='M50 30C50 20 43 15 37 18C31 21 33 29 38 29C42 29 42 24 39 24M50 30C50 20 57 15 63 18C69 21 67 29 62 29C58 29 58 24 61 24';
+function mono(n,c,dark){const L=(n||'?').replace(/^Халық.*/,'Х').trim()[0];
+  return`<svg class="m" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="${c}"/><g fill="none" stroke="${dark?'#111216':'#fff'}" stroke-width="3" stroke-linecap="round" opacity=".9">${[0,90,180,270].map(r=>`<path d="${HORN}" transform="rotate(${r} 50 50) translate(0 -18)"/>`).join('')}</g><circle cx="50" cy="50" r="21" fill="${dark?'#111216':'#fff'}"/><text x="50" y="58" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="900" font-size="24" fill="${c}">${esc(L)}</text></svg>`}
+function heroMono(n,c,dark){const L=(n||'?').replace(/^Халық.*/,'Х').trim()[0],s=dark?'#111216':'#fff';
+  return`<svg class="m" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="${s}" opacity=".14"/><g fill="none" stroke="${s}" stroke-width="3" stroke-linecap="round">${[0,90,180,270].map(r=>`<path d="${HORN}" transform="rotate(${r} 50 50) translate(0 -18)"/>`).join('')}</g><circle cx="50" cy="50" r="21" fill="${s}"/><text x="50" y="58" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="900" font-size="24" fill="${c}">${esc(L)}</text></svg>`}
+function bigOrn(dark){const s=dark?'#111216':'#fff';
+  return`<svg viewBox="0 0 400 400" aria-hidden="true"><g class="r" fill="none" stroke="${s}" stroke-linecap="round">
+   <circle cx="200" cy="200" r="190" stroke-width="2" opacity=".5" stroke-dasharray="2 10"/>
+   ${[...Array(8)].map((_,i)=>`<path d="${HORN}" stroke-width="2.2" transform="rotate(${i*45} 200 200) translate(150 30) scale(1)"/>`).join('')}
+   ${[...Array(8)].map((_,i)=>`<path d="${HORN}" stroke-width="1.6" transform="rotate(${i*45+22.5} 200 200) translate(150 80) scale(1)" opacity=".7"/>`).join('')}
+   <circle cx="200" cy="200" r="120" stroke-width="2.5"/>
+   ${[...Array(4)].map((_,i)=>`<path d="${HORN}" stroke-width="5" transform="rotate(${i*90} 200 200) translate(100 64) scale(2)"/>`).join('')}
+   <circle cx="200" cy="200" r="34" stroke-width="5"/><circle cx="200" cy="200" r="12" fill="${s}"/></g></svg>`}
+
+/* era landscape scenes: scene(eraId, color) -> svg string, viewBox 1200x400, slice-fit */
+function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
+  const f=v=>Math.round(k<0?v*(1+k):v+(255-v)*k);return'#'+[f(r),f(g),f(b)].map(v=>Math.max(0,Math.min(255,v)).toString(16).padStart(2,'0')).join('')}
+const SIL={
+ yurt:(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><path d="M-40 0V-22Q-40 -27 -35 -30Q-16 -58 0 -60Q16 -58 35 -30Q40 -27 40 -22V0Z"/><path d="M-8 0V-18H8V0Z" fill="#fff2"/><path d="M-7 -60h14v-4h-14z"/><path d="M-38 -24H38M-28 -24L-14 -50M28 -24L14 -50M0 -24V-58" stroke="#fff2" stroke-width="1.6" fill="none"/></g>`,
+ horse:(x,y,s,c,rider)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}">
+   <path d="M-46 -38C-50 -34 -56 -24 -60 -14L-56 -13C-52 -21 -48 -27 -44 -31L-42 -22L-48 0H-43L-35 -20L-33 -29C-24 -27 -10 -27 4 -29L10 -18L8 0H13L17 -20L20 -34C25 -40 28 -48 34 -54L44 -48L48 -51L41 -62L36 -66L37 -72L32 -67C24 -66 16 -58 10 -48C0 -46 -24 -46 -36 -44C-40 -43 -44 -41 -46 -38Z"/>
+   ${rider?`<path d="M-8 -48C-10 -58 -8 -68 -2 -74L4 -74C8 -68 8 -58 6 -48Z"/><circle cx="1" cy="-80" r="6"/><path d="M-6 -86L1 -96L8 -86Z"/><path d="M-4 -56L-14 -40L-11 -38L0 -50Z"/><path d="M6 -64L28 -110" stroke="${c}" stroke-width="2.4"/><path d="M27 -110L40 -103L28 -100Z"/>`:''}
+ </g>`,
+ eagle:(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><path d="M0 0C-10 -6 -26 -14 -48 -12C-34 -8 -22 -2 -14 4C-8 2 -4 4 0 8C4 4 8 2 14 4C22 -2 34 -8 48 -12C26 -14 10 -6 0 0Z"/></g>`,
+ camel:(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><path d="M-40 -30C-38 -40 -30 -46 -22 -44C-16 -54 -8 -54 -4 -44C2 -52 10 -52 14 -42L22 -40C26 -48 28 -58 34 -62L42 -62L44 -58L38 -56C36 -48 32 -38 28 -32C24 -28 20 -28 16 -26L16 0H12L10 -24L-22 -24L-26 0H-30L-30 -24C-36 -24 -40 -26 -40 -30Z"/></g>`,
+ tree:(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><path d="M-5 0L-4 -60C-20 -62 -34 -72 -36 -88C-44 -92 -46 -108 -36 -114C-36 -130 -18 -140 -6 -132C0 -146 22 -146 26 -130C40 -132 50 -116 42 -104C50 -94 44 -78 30 -78C24 -66 12 -62 4 -60L5 0Z"/><circle cx="4" cy="-118" r="7" fill="#ffd34d"/></g>`,
+ house:(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><path d="M-60 0V-40L-40 -54L-20 -40V-60H20V-30L40 -44L60 -30V0Z"/><path d="M-50 -30h8v10h-8zM-36 -30h8v10h-8zM-12 -50h8v10h-8zM4 -50h8v10h-8zM-12 -30h8v10h-8zM4 -30h8v10h-8zM34 -22h12v10h-12z" fill="#ffffff2a"/></g>`,
+ dombyra:(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s}) rotate(-28)" fill="${c}"><path d="M0 0C-18 0 -24 -16 -20 -30C-16 -42 -8 -46 -4 -50V-150H4V-50C8 -46 16 -42 20 -30C24 -16 18 0 0 0Z"/><circle cx="0" cy="-26" r="5" fill="#fff3"/></g>`,
+ pen:(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s}) rotate(30)" fill="${c}"><path d="M0 0L-8 -18L-6 -120Q0 -130 6 -120L8 -18Z"/><path d="M0 0V-16" stroke="#fff6" stroke-width="1.5"/><circle cx="0" cy="-18" r="2" fill="#fff6"/></g>`
+};
+const hill=(y,amp,seed,fill,w=1200,h=400)=>{let d=`M0 ${h}L0 ${y}`;const n=6;for(let i=0;i<n;i++){const x0=i*w/n,x1=(i+1)*w/n,a=amp*Math.sin(seed+i*1.7),b=amp*Math.cos(seed*.7+i*2.3);d+=`C${x0+w/n*.33} ${y+a} ${x0+w/n*.66} ${y+b} ${x1} ${y+(i%2?amp*.3:-amp*.3)}`}return`<path d="${d}L${w} ${h}Z" fill="${fill}"/>`};
+function scene(e,c,opt={}){
+  const id='g'+e+Math.random().toString(36).slice(2,7);
+  const sky1=shade(c,.38),sky2=c,l1=shade(c,-.18),l2=shade(c,-.38),l3=shade(c,-.62),ink=shade(c,-.8);
+  const night=e==='zar';
+  let sun=night?`<circle cx="930" cy="200" r="38" fill="#fff6d8"/><circle cx="947" cy="190" r="34" fill="${sky2}"/>`+[...Array(40)].map((_,i)=>`<circle cx="${(i*263)%1200}" cy="${(i*97)%220}" r="${i%5?1.2:2}" fill="#fff" opacity="${.3+(i%4)*.15}"/>`).join('')
+    :`<circle cx="${e==='alash'?600:e==='folk'?300:880}" cy="${e==='alash'?280:235}" r="${e==='alash'?110:52}" fill="#fff4c9" opacity=".9"/>`+(e==='alash'?[...Array(14)].map((_,i)=>{const a=Math.PI+i*Math.PI/13;return`<path d="M${600+Math.cos(a)*130} ${280+Math.sin(a)*130}L${600+Math.cos(a)*180} ${280+Math.sin(a)*180}" stroke="#fff4c9" stroke-width="6" stroke-linecap="round" opacity=".55"/>`}).join(''):'');
+  let s='';
+  if(e==='jyr')s=hill(250,30,1,l1)+hill(300,24,3,l2)+SIL.eagle(300,90,1.3,ink)+SIL.eagle(380,130,.7,ink)+hill(345,14,5,l3)+SIL.horse(760,352,1.5,ink,1)+SIL.horse(620,352,1.1,ink,1)+SIL.horse(520,350,.8,ink,1);
+  if(e==='zar')s=hill(260,26,2,l1)+hill(310,20,4,l2)+hill(350,12,6,l3)+SIL.yurt(380,350,1.3,ink)+SIL.camel(520,352,1.1,ink)+SIL.camel(600,354,.8,ink);
+  if(e==='abai')s=hill(250,22,7,l1)+hill(300,18,8,l2)+SIL.yurt(280,300,.8,l2)+SIL.yurt(360,302,.6,l2)+hill(345,10,9,l3)+SIL.yurt(560,350,1.5,ink)+SIL.yurt(700,352,1.1,ink)+SIL.horse(880,352,1.1,ink,0)+SIL.dombyra(1060,372,.85,ink);
+  if(e==='alash')s=hill(300,16,10,l1)+SIL.house(220,330,1.2,l2)+SIL.house(360,334,.9,l2)+SIL.house(980,332,1.3,l2)+hill(340,12,11,l3)+SIL.pen(160,360,1.4,ink)+SIL.yurt(700,352,1.2,ink)+SIL.horse(860,352,1,ink,1);
+  if(e==='folk')s=hill(270,24,12,l1)+hill(320,16,13,l2)+hill(352,10,14,l3)+SIL.tree(820,355,1.5,ink)+SIL.camel(420,354,1,ink)+SIL.eagle(600,120,1,ink);
+  return`<svg viewBox="0 0 1200 400" preserveAspectRatio="${opt.fit||'xMidYMax slice'}" aria-hidden="true"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${opt.full?0:140}" x2="0" y2="330"><stop offset="0" stop-color="${sky1}" stop-opacity="${opt.full?1:0}"/><stop offset="1" stop-color="${sky1}"/></linearGradient></defs>${opt.full?`<rect width="1200" height="400" fill="${sky2}"/>`:""}<rect width="1200" height="400" fill="url(#${id})"/>${sun}${s}</svg>`;
+}
+
+const PH={abai:'Абай Құнанбайұлы',shoqan:'Шоқан Уәлиханов',saken:'Сәкен Сейфуллин',shakarim:'Шәкәрім Құдайбердіұлы',ilias:'Ілияс Жансүгіров',ahmet:'Ахмет Байтұрсынұлы, 1913',ybyrai:'Ыбырай Алтынсарин',bokeihan:'Әлихан Бөкейхан, 1906'};
+Object.assign(PH,{jayau:'Жаяу Мұса',jusipbek:'Жүсіпбек Аймауытов',magzhan:'Мағжан Жұмабаев',mirjaqyp:'Міржақып Дулатұлы',sultanmahmut:'Сұлтанмахмұт Торайғыров',qasym:'Қасым Аманжолов',aktamberdi:'Ақтамберді Сарыұлы',asan:'Асан қайғы',dulat:'Дулат Бабатайұлы',jambyl:'Жамбыл Жабаев',mahambet:'Махамбет Өтемісұлы',mashhur:'Мәшһүр Жүсіп Көпейұлы',suiinbai:'Сүйінбай Аронұлы'});
+const ART={ybyrai:'Көркем сурет',saken:'Портрет',shakarim:'Портрет',jayau:'Портрет',jusipbek:'Портрет',magzhan:'Портрет',mirjaqyp:'Портрет',sultanmahmut:'Портрет',qasym:'Портрет (2011 жылғы пошта маркасынан)',aktamberdi:'Көркем сурет',asan:'Көркем сурет',dulat:'Көркем сурет',jambyl:'Көркем сурет',mahambet:'Көркем сурет',mashhur:'Көркем сурет',suiinbai:'Көркем сурет'};
+const PHSRC={abai:'Abai_Kunanbaev.jpg',shoqan:'Chokan_Valikhanov_portrait.jpg',saken:'Saken_Seifullin.jpg',shakarim:'Shakarim_Qudayberdiuly,_reworked,_circa_1905.jpg',ilias:'Zhansugurov.jpg',ahmet:'Ахмет_Байтұрсынұлы_(1913-02-02).jpg',ybyrai:'Altynsarin.jpg',bokeihan:'Alikhan_Bukeikhanov_in_1906.jpg'};
+const photo=(id,alt)=>`<div class="ph"><img src="data/img/${id}.jpg" alt="${esc(alt||'')}" loading="lazy"></div>`;
+/* ---------- data ---------- */
+let D=null,AU={},WK={},TX={},quote=0,qTimer=null;
+const yrs=a=>a.b?`${a.b}–${a.d}`:'';
+const eraOf=a=>D.eras.find(e=>e.id===a.e);
+async function getTexts(a){if(TX[a])return TX[a];const r=await fetch('data/t-'+a+'.json');if(!r.ok)throw 0;return TX[a]=await r.json()}
+
+/* ---------- progress / rating ---------- */
+let db=null,uid=null,canSave=true,P={s:{}},board=[],nick='';
+let SRV=false,ME=null;
+const acctOn=()=>SRV?!!ME:!!(db&&uid&&canSave);
+async function api(path,body){const o=body===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Req':'1'},body:JSON.stringify(body)};
+  const r=await fetch('/api/'+path,o);let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw Object.assign(new Error(j.error||'Қате шықты'),{status:r.status});return j}
+function track(type,ref,meta){if(SRV&&ME)api('event',{type,ref:ref||'',meta:meta??''}).catch(()=>{})}
+const LK='mura-v1';
+try{P=JSON.parse(localStorage.getItem(LK))||{s:{}}}catch(e){}
+P.s??={};
+const pts=()=>Object.values(P.s).reduce((a,b)=>a+b*10,0);
+const tIdx=p=>{let i=0;TITLES.forEach((t,k)=>{if(p>=t[1])i=k});return i};
+async function saveP(){try{localStorage.setItem(LK,JSON.stringify(P))}catch(e){}
+  if(SRV){if(ME){try{const r=await api('progress',{s:P.s,nick:P.nick||''});P.s=r.s;P.nick=r.nick}catch(e){}}return}
+  if(db&&uid&&canSave){try{await db.doc('data/users/'+uid+'/quiz').set({s:P.s,nick:P.nick||''});if(P.nick)await db.doc('board/'+uid).set({name:P.nick,pts:pts(),n:Object.keys(P.s).length,at:Date.now()})}
+    catch(e){if(e?.code==='invalid_argument'){canSave=false;toast('Ұпайыңыз тек осы браузерде сақталады')}}}}
+async function loadBoard(){if(SRV){try{board=await api('board')}catch(e){}return}if(!db)return;try{const s=await db.collection('board').orderBy('pts','desc').limit(100).get();board=s.docs.map(d=>({...d.data(),id:d.id}))}catch(e){}}
+
+/* ---------- routing ---------- */
+const app=$('app');
+function route(){
+  if(!D)return;clearInterval(qTimer);const h=decodeURIComponent(location.hash.slice(1));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.nav===(h==='bilgir'||h==='about'?h:(!h?'home':''))));
+  if(h.startsWith('a-')&&AU[h.slice(2)])renderAuthor(h.slice(2));
+  else if(h.startsWith('w-')&&WK[h.slice(2)])renderWork(h.slice(2));
+  else if(h==='bilgir')renderRating();
+  else if(h==='about')renderAbout();
+  else if(h==='privacy')renderPrivacy();
+  else if(h.startsWith('e-'))renderHome(h.slice(2));
+  else renderHome();
+  if(h.startsWith('a-')&&AU[h.slice(2)])track('author',h.slice(2));else if(h.startsWith('w-')&&WK[h.slice(2)])track('work',h.slice(2));else if(h==='bilgir'||h==='about')track('page',h);
+}
+addEventListener('hashchange',()=>{route();if(!location.hash.startsWith('#e-'))scrollTo(0,0)});
+
+/* ---------- home ---------- */
+function renderHome(scrollEra){
+  const nW=D.works.length,nA=D.authors.length-1,withT=D.authors.filter(a=>a.c&&a.id!=='folk').length;
+  app.innerHTML=`<section class="hero band" id="hero"><div class="wrap"><div>
+     <blockquote id="qt"></blockquote><div class="who" id="qw"></div>
+     <div class="qnav"><button id="qp" aria-label="Алдыңғы дәйексөз">‹</button><button id="qn" aria-label="Келесі дәйексөз">›</button><span class="qdots" id="qd"></span></div>
+     <div class="hstats"><div><b>${nA}</b><span>автор</span></div><div><b>${nW}</b><span>шығарма мәтіні</span></div><div><b>${D.eras.length}</b><span>дәуір</span></div><div><b>${withT}</b><span>автордың мәтіні бар</span></div></div>
+   </div><div class="orn" id="orn"></div></div><div class="scn" id="hscn"></div></section>
+   <section class="band"><div class="wrap"><h2>Ғасырлар жолы</h2><p class="mute" style="margin-top:12px;max-width:60ch">Бес ғасыр бойғы қазақ сөз өнері бір сызықта. Әр нүкте автордың туған жылында тұр, толы нүкте — мәтіні бар автор. Атын бассаң, оның бетіне өтесің.</p></div>
+     <div class="scroll" style="padding:0 max(5vw,16px)"><div class="tl" id="tl"></div></div>
+     <div class="wrap"><div class="tlhint"><span>← Сырғытып қараңыз →</span><span>Тышқанды апарсаң, өмір жылдары көрінеді</span></div></div></section>
+   ${D.eras.map(e=>{const as=D.authors.filter(a=>a.e===e.id),c=ERC[e.id];return`<section class="band era" id="era-${e.id}" style="--c:${c}"><div class="wrap">
+     <div class="eban ${DARK[e.id]?'dark':''}" style="background:${c}">${scene(e.id,c,{full:1})}<div class="t"><small>${esc(e.y)}</small><h2>${esc(e.n)}</h2></div></div>
+     <div class="head"><p style="margin:0">${esc(e.d)}</p><span class="mute small">${as.length} автор · ${as.reduce((s,a)=>s+a.c,0)} шығарма</span></div>
+     <div class="cards">${as.map(a=>`<a class="card" href="#a-${a.id}">${PH[a.id]?photo(a.id,a.n):mono(a.n,c,DARK[e.id])}<span><b>${esc(a.n)}</b><small>${esc(yrs(a))}</small><span class="pill ${a.c?'':'soon'} ${a.c&&DARK[e.id]?'dk':''}">${a.c?a.c+' шығарма':'Мәтіні жақында'}</span></span></a>`).join('')}</div>
+   </div></section>`}).join('')}
+   <section class="band" style="background:var(--soft)"><div class="wrap" style="display:grid;gap:26px">
+     <div class="row" style="justify-content:space-between;align-items:end"><div><h2>Оқы да, білгір атан</h2><p class="mute" style="margin-top:12px;max-width:56ch">Әр шығарманың соңында 3 сұрақ бар. Әр дұрыс жауап 10 ұпай береді. Ұпай жиналған сайын атағың өседі.</p></div><a href="#bilgir"><button class="ink">Білгірлер тізімі</button></a></div>
+     ${ladder()}
+   </div></section>`;
+  $('orn').innerHTML='';showQuote(quote);
+  $('qp').onclick=()=>{showQuote(quote-1);restart()};$('qn').onclick=()=>{showQuote(quote+1);restart()};
+  const restart=()=>{clearInterval(qTimer);if(!RM)qTimer=setInterval(()=>showQuote(quote+1),9000)};restart();
+  drawTimeline();
+  if(scrollEra)$('era-'+scrollEra)?.scrollIntoView();
+}
+function showQuote(i){quote=(i+QUOTES.length)%QUOTES.length;const[a,t,find]=QUOTES[quote],au=AU[a],e=au.e,c=ERC[e],dk=!!DARK[e];
+  const h=$('hero');if(!h)return;h.style.background=c;h.classList.toggle('dark',dk);
+  $('qt').textContent='«'+t+'»';
+  const w=D.works.find(x=>x.a===a&&(x.t.startsWith(find)||x.t.includes(find)));
+  $('qw').innerHTML=`<a href="#a-${a}">${esc(au.n)}</a>${w?`<a href="#w-${w.id}">Шығарманы оқу →</a>`:''}`;
+  $('qd').innerHTML=QUOTES.map((_,k)=>`<i class="${k===quote?'on':''}"></i>`).join('');
+  $('orn').innerHTML=bigOrn(dk)+(PH[a]?photo(a,au.n):'');$('hscn').innerHTML=scene(e,c)}
+function drawTimeline(){
+  const el=$('tl');const W=Math.max(1000,el.parentElement.clientWidth-Math.max(innerWidth*.1,32));
+  const BP=[[1360,0],[1790,W*.22],[1965,W]];
+  const x=y=>{y=Math.max(1360,Math.min(1965,y));for(let i=1;i<BP.length;i++)if(y<=BP[i][0]){const[a,pa]=BP[i-1],[b,pb]=BP[i];return pa+(y-a)/(b-a)*(pb-pa)}return W};
+  const items=D.authors.filter(a=>a.id!=='folk').map(a=>{const ap=APPROX[a.id];const b=ap?ap[0]:parseInt(a.b),d=ap?ap[1]:parseInt(a.d);return{a,b,d,ap:!!ap}}).filter(o=>o.b&&o.d).sort((p,q)=>p.b-q.b);
+  const lanes=[];for(const o of items){const x0=x(o.b),end=x0+o.a.n.length*7.3+26;let L=lanes.findIndex(e=>e+4<x0);if(L<0){L=lanes.length;lanes.push(0)}lanes[L]=end;o.l=L}
+  const H=lanes.length*26+70;el.style.setProperty('--h',H+'px');el.style.width=W+'px';
+  const spans={jyr:[1360,1790],zar:[1790,1885],abai:[1835,1935],alash:[1890,1965]};
+  el.innerHTML=Object.entries(spans).map(([k,[a,b]])=>`<div class="eb" style="left:${x(a)}px;width:${x(b)-x(a)}px;background:${ERC[k]}"></div><div class="el" style="left:${x(a)}px;color:${ERC[k]}">${esc(D.eras.find(e=>e.id===k).n)}</div>`).join('')
+   +items.map(o=>`<a class="pt" href="#a-${o.a.id}" title="${esc(o.a.n)}, ${o.ap?'шамамен ':''}${o.b}–${o.d}" style="left:${x(o.b)-6}px;top:${40+o.l*26}px"><b style="background:${o.a.c?ERC[o.a.e]:'var(--bg)'};border-color:${ERC[o.a.e]}"></b><span>${esc(o.a.n)}</span></a>`).join('')
+   +`<div class="ax"></div>`+[1400,1500,1600,1700,1800,1850,1900,1950].map(y=>`<span class="tk" style="left:${x(y)}px">${y}</span>`).join('');
+}
+function ladder(){const p=pts(),mi=tIdx(p);return`<div class="ladder">${TITLES.map(([n,v],i)=>`<div class="${i===mi?'me':''}" style="background:${TCOL[i]};height:${90+i*36}px"><b>${n}</b><span>${v}+ ұпай</span></div>`).join('')}</div>`}
+
+/* ---------- author ---------- */
+let gF='';
+function renderAuthor(id){
+  const a=AU[id],e=eraOf(a),c=ERC[a.e],dk=!!DARK[a.e],ws=D.works.filter(w=>w.a===id),gs=[...new Set(ws.map(w=>w.g))];gF='';
+  app.innerHTML=`<section class="band ahero ${dk?'dark':''}" style="background:${c}"><div class="scn">${scene(a.e,c)}</div><div class="wrap">${PH[id]?`<div>${photo(id,PH[id])}<div class="cap">${ART[id]?ART[id]:`<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(PHSRC[id])}" target="_blank" rel="noopener">Фото: Wikimedia Commons</a>`}</div></div>`:heroMono(a.n,c,dk)}<div>
+    <div class="crumb"><a href="#e-${a.e}">${esc(e.n)}</a></div><h1>${esc(a.n)}</h1>${a.b?`<div class="yrs">${esc(yrs(a))}</div>`:''}<p class="bio">${esc(a.bio)}</p></div></div></section>
+   <section class="band" style="--c:${c}"><div class="wrap" style="display:grid;gap:20px">
+    ${ws.length?`<div class="row" style="justify-content:space-between"><h2>Шығармалары <span class="mute" style="font-weight:500">${ws.length}</span></h2><input id="wq" type="search" placeholder="Шығарма іздеу" style="max-width:280px" aria-label="Шығарма іздеу"></div>
+     ${gs.length>1?`<div class="chips" id="gch">${['',...gs].map(g=>`<button class="chip ${g===''?'on':''}" data-g="${esc(g)}">${g?esc(g):'Барлығы'}</button>`).join('')}</div>`:''}
+     <div class="wl" id="wl"></div>`
+    :`<div class="empty"><h3>Мәтіндер жақында қосылады</h3><p class="mute">Бұл автордың шығармалары ашық дереккөздерден әлі табылмады. Мұра біртіндеп толығып жатыр.</p><a href="#e-${a.e}"><button class="ink">Дәуірдің басқа авторлары</button></a></div>`}
+   </div></section>`;
+  if(ws.length){const draw=()=>{const s=($('wq').value||'').trim().toLowerCase();const l=ws.filter(w=>(!gF||w.g===gF)&&(!s||w.t.toLowerCase().includes(s)));
+      $('wl').innerHTML=l.map(w=>`<a href="#w-${w.id}"><b>${esc(w.t)}</b><small>${esc(w.g)}${w.q?(P.s[w.id]!=null?` · <span class="ok">✓ ${P.s[w.id]}/${w.q}</span>`:` · ${w.q} сұрақ`):''}</small></a>`).join('')||'<p class="mute">Табылмады.</p>'};
+    draw();$('wq').oninput=draw;$('gch')&&($('gch').onclick=ev=>{const b=ev.target.closest('.chip');if(!b)return;gF=b.dataset.g;$('gch').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));draw()})}
+}
+
+/* ---------- work ---------- */
+let fs=20;try{fs=+localStorage.getItem('mura-fs')||20}catch(e){}
+async function renderWork(id){
+  const w=WK[id],a=AU[w.a],c=ERC[a.e],dk=!!DARK[a.e],ws=D.works.filter(x=>x.a===w.a),i=ws.indexOf(w),pv=ws[i-1],nx=ws[i+1];
+  app.innerHTML=`<section class="band" style="--c:${c}"><div class="rd"><div id="wbody"><p class="mute">Жүктелуде…</p></div></div></section>`;
+  let t;try{t=(await getTexts(w.a))[id]}catch(e){$('wbody').innerHTML='<p class="mute">Мәтін жүктелмеді. Бетті қайта ашып көріңіз.</p>';return}
+  if(location.hash.slice(1)!=='w-'+id)return;
+  $('wbody').innerHTML=`<div class="meta"><a href="#a-${a.id}">← ${esc(a.n)}</a><div class="row fs"><span class="mute small">${esc(w.g)}</span><button id="fd" aria-label="Қаріпті кішірейту">A−</button><button id="fu" aria-label="Қаріпті үлкейту">A+</button></div></div>
+    <h1 style="margin-bottom:28px">${esc(w.t)}</h1><article id="art"></article>
+    ${t.notes.length?`<div class="notes"><b>${t.sn==='Абай әлемі'?'Сөздік':'Түсініктемелер'}</b><ol${t.sn==='Абай әлемі'?' style="list-style:none;padding-left:0"':''}>${t.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ol></div>`:''}
+    <p class="src">Дереккөз: ${t.sn?`<a href="${esc(t.src)}" target="_blank" rel="noopener">${esc(t.sn)}</a>.${t.sn==='Абай әлемі'?' Сөздік пен тақырып атаулары сол сайттан алынды.':' Сканерленген кітаптың мәтіні, танылған мәтінде қате болуы мүмкін.'}`:`<a href="${esc(t.src)}" target="_blank" rel="noopener">Уикиқайнар</a> (CC BY-SA 4.0). Мәтін түпнұсқадан өзгертілмей алынды.`}</p>
+    ${t.quiz.length?`<div class="quiz ${dk?'dark':''}" id="quiz"></div>`:''}
+    <div class="pn">${pv?`<a href="#w-${pv.id}"><small>← Алдыңғы</small><b>${esc(pv.t)}</b></a>`:'<span></span>'}${nx?`<a href="#w-${nx.id}"><small>Келесі →</small><b>${esc(nx.t)}</b></a>`:'<span></span>'}</div>`;
+  const art=$('art');art.innerHTML=esc(t.text).replace(/\[(\d+)\]/g,'<sup>$1</sup>');art.style.setProperty('--fs',fs+'px');
+  const setFs=d=>{fs=Math.max(15,Math.min(30,fs+d));art.style.setProperty('--fs',fs+'px');try{localStorage.setItem('mura-fs',fs)}catch(e){}};
+  $('fd').onclick=()=>setFs(-1);$('fu').onclick=()=>setFs(1);
+  if(t.quiz.length)renderQuiz(id,t.quiz);
+}
+function renderQuiz(id,Q){
+  const box=$('quiz'),done=P.s[id]!=null;let ans=Q.map(()=>-1),sub=false;
+  const draw=()=>{const sc=ans.filter((v,i)=>v===Q[i].c).length;
+    box.innerHTML=`<div><h2>Білгірлік сынағы</h2><p style="margin-top:8px;opacity:.9">Бос орынға қай сөз келеді? Әр дұрыс жауап 10 ұпай.${done&&!sub?` Сіз бұл сынақтан ${P.s[id]}/${Q.length} алғансыз, қайта тапсырсаңыз, ең жақсы нәтиже сақталады.`:''}</p></div>`+
+    Q.map((q,i)=>`<div class="qq"><p>${i+1}. ${esc(q.q)}</p><div class="opts">${q.o.map((o,k)=>{let cl='';if(sub){if(k===q.c)cl='right';else if(k===ans[i])cl='wrong'}else if(k===ans[i])cl='sel';return`<button data-i="${i}" data-k="${k}" class="${cl}" ${sub?'disabled':''}>${esc(o)}</button>`}).join('')}</div></div>`).join('')+
+    (sub?`<div class="row" style="justify-content:space-between"><span class="res">${sc}/${Q.length} дұрыс · +${Math.max(0,sc-(prevBest??0))*10} ұпай</span><a href="#bilgir"><button class="wh">Менің атағым</button></a></div>`
+        :`<div class="row"><button class="wh" id="qs" ${ans.includes(-1)?'disabled':''}>Тексеру</button><span style="opacity:.85">${ans.filter(v=>v>=0).length}/${Q.length} жауап берілді</span></div>`);
+  };
+  let prevBest=P.s[id];
+  box.onclick=async e=>{const b=e.target.closest('button[data-i]');if(b&&!sub){ans[+b.dataset.i]=+b.dataset.k;draw();return}
+    if(e.target.closest('#qs')){sub=true;const sc=ans.filter((v,i)=>v===Q[i].c).length;prevBest=P.s[id];const before=tIdx(pts());P.s[id]=Math.max(P.s[id]??0,sc);draw();track('quiz',id,sc);await saveP();const after=tIdx(pts());if(after>before)toast('Жаңа атақ: '+TITLES[after][0]+'!')}};
+  draw();
+}
+
+/* ---------- rating ---------- */
+async function renderRating(){
+  const p=pts(),mi=tIdx(p),nxt=TITLES[mi+1],n=Object.keys(P.s).length;
+  app.innerHTML=`<section class="band"><div class="wrap" style="display:grid;gap:30px">
+    <div><h1>Білгірлер</h1><p class="mute" style="margin-top:12px;max-width:60ch">Мұнда көп оқығандар емес, оқығанын түсінгендер жоғары тұрады. Шығарманы оқы, соңындағы 3 сұраққа жауап бер, ұпай жина.</p></div>
+    <div class="mecard"><div><span class="mute">Сіздің атағыңыз</span><div class="big" style="color:${TCOL[mi]}">${TITLES[mi][0]}</div><p style="margin-top:10px"><b>${p}</b> ұпай · ${n} шығарма бойынша сынақ</p></div>
+      <div style="display:grid;gap:10px">${nxt?`<span>Келесі атақ: <b>${nxt[0]}</b> · тағы ${nxt[1]-p} ұпай</span><div class="bar"><i style="width:${Math.round((p-TITLES[mi][1])/(nxt[1]-TITLES[mi][1])*100)}%"></i></div>`:'<b>Ең жоғары атаққа жеттіңіз!</b>'}
+      <span class="small mute">${acctOn()?'Ұпайыңыз аккаунтыңызда сақталады.':SRV?'Ұпайыңыз осы браузерде сақталады. Сақтап қою үшін <a href="#" data-auth="reg">тіркеліңіз</a>.':'Ұпайыңыз осы браузерде сақталады.'}</span></div></div>
+    ${ladder()}
+    <div style="display:grid;gap:16px"><h2>Үздік білгірлер</h2><div id="joinBox"></div><div class="lb" id="lb"><p class="mute">Жүктелуде…</p></div></div>
+  </div></section>`;
+  drawJoin();await loadBoard();drawBoard();
+}
+function drawJoin(){const box=$('joinBox');if(!box)return;
+  if(SRV&&!ME){box.innerHTML=`<p class="note">Тізімге қосылу үшін <a href="#" data-auth="login">кіріңіз</a> немесе <a href="#" data-auth="reg">тіркеліңіз</a>. Сынақтарды тапсыра беруге болады, ұпайыңыз осы браузерде сақталады.</p>`;return}
+  if(!acctOn()){box.innerHTML=`<p class="note">Тізімге қосылу үшін сайтты claude.ai ішінде, аккаунтыңызбен ашыңыз. Сынақтарды тапсыра беруге болады, ұпайыңыз осы браузерде сақталады.</p>`;return}
+  box.innerHTML=P.nick?`<p class="note">Тізімде «${esc(P.nick)}» деген атпен тұрсыз. <button class="chip" id="leave" style="margin-left:6px">Тізімнен шығу</button></p>`
+   :`<div class="join"><label>Тізімге қосылу үшін лақап ат жазыңыз<input id="nk" maxlength="24" placeholder="Мысалы: Абайтанушы Дана"></label><button class="ink" id="jn">Қосылу</button></div><p class="note" style="margin-top:8px">Басқаларға тек лақап атыңыз, атағыңыз бен ұпайыңыз көрінеді.</p>`;
+  $('jn')&&($('jn').onclick=async()=>{const v=$('nk').value.trim().slice(0,24);if(v.length<2){toast('Лақап ат кемінде 2 әріп болсын');return}P.nick=v;await saveP();await loadBoard();drawJoin();drawBoard();toast('Тізімге қосылдыңыз')});
+  $('leave')&&($('leave').onclick=async()=>{P.nick='';if(!SRV)try{await db.doc('board/'+uid).delete()}catch(e){}await saveP();await loadBoard();drawJoin();drawBoard()})}
+function drawBoard(){const lb=$('lb');if(!lb)return;
+  const rows=board.filter(r=>r.pts>0).sort((a,b)=>b.pts-a.pts);
+  lb.innerHTML=rows.length?rows.map((r,i)=>{const t=tIdx(r.pts);return`<div class="lr ${(SRV?ME&&r.id===ME.id:r.id===uid)?'me':''}"><span class="n">${i+1}</span><span class="nm" style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><span class="t" style="background:${TCOL[t]}">${TITLES[t][0]}</span><span class="v">${Number(r.pts)||0}</span></div>`}).join('')
+   :'<p class="mute">Тізім әзірге бос. Бірінші білгір болыңыз!</p>';
+  lb.querySelectorAll('.lr').forEach((el,i)=>el.querySelector('.nm').textContent=rows[i].name||'Оқырман')}
+
+/* ---------- about ---------- */
+function renderAbout(){
+  const withT=D.authors.filter(a=>a.c);
+  app.innerHTML=`<section class="band"><div class="wrap" style="max-width:820px;display:grid;gap:22px">
+   <h1>Жоба туралы</h1>
+   <p style="font-size:18px">«Сөз мұрасы» — авторлық құқығы өткен қазақ ақын-жазушыларының шығармаларын бір жерге жинайтын тегін кітапхана.</p>
+   <h3>Қандай авторлар енеді?</h3><p>Қазақстан заңы бойынша шығармаға авторлық құқық автор қайтыс болғаннан кейін 70 жыл сақталады. Сондықтан мұнда 1955 жылы немесе одан бұрын қайтыс болған авторлар тұр. 2027 жылдың 1 қаңтарынан бастап 1956 жылы қайтыс болған авторлар да қосылады.</p>
+   <h3>Мәтіндер қайдан алынды?</h3><p>Барлық мәтін ашық дереккөзден, Уикиқайнардан (wikisource.org) алынған, CC BY-SA 4.0 лицензиясымен таратылады. Әр шығарманың астында дереккөзге сілтеме бар. Мәтіндер өзгертілмеген, тек безендіру белгілері тазаланды. Абайдың 45 қара сөзі «Абай әлемі» сайтынан (abai.erzat-academy.asia) алынды. Сәкен Сейфуллиннің «Тар жол, тайғақ кешу» романы мен Марабай жыраудың «Қобыланды батыр» жыры Internet Archive (archive.org) кітапханасындағы сканерленген басылымдардан алынды. Романға қазіргі зерттеушінің жазған алғы сөзі мен соңғы сөзі қосылмады.</p>
+   <h3>Қазір не бар?</h3><p>${withT.map(a=>`${esc(a.n)} (${a.c})`).join(', ')}. Қалған авторлардың мәтіндері біртіндеп қосылады.</p>
+   <h3>Білгірлік сынағы қалай жасалды?</h3><p>Сұрақтар әр шығарманың өз мәтінінен алынды: бір жолдағы сөз жасырылады, оқырман оны төрт нұсқаның ішінен табады. Дұрыс жауап әрқашан түпнұсқадағы сөз.</p>
+   <h3>Суреттер</h3><p>Авторлардың фотосуреттері Wikimedia Commons-тан алынды, олар қоғамдық игілік (public domain) ретінде белгіленген. Әр фотоның астында түпнұсқасына сілтеме бар. Басқа суреттер оқырман жіберген немесе Қазақ Уикипедиясынан алынған портреттер. Фотосуреттің астында «Портрет», кейін салынған суреттің астында «Көркем сурет» деп жазылған. Фотоаппарат болмаған заманда өмір сүрген ақын-жыраулардың суреттері суретшілердің қиялынан туған. Фотосы табылмаған авторлардың орнында өрнек белгісі тұр. Дала көріністерін сайттың өзі салады.</p>
+   <p class="note">Ескерту: автордың өзі жариялаған шығарма еркін, бірақ қазіргі басылымдағы редактордың түсініктемелері, аудармалар мен суреттер жеке қорғалуы мүмкін.</p>
+  </div></section>`}
+
+/* ---------- privacy ---------- */
+function renderPrivacy(){
+  app.innerHTML=`<section class="band"><div class="wrap" style="max-width:760px;display:grid;gap:18px">
+   <h1>Құпиялылық</h1>
+   <p>Сайтты тіркелмей-ақ оқуға болады. Тіркелген оқырман туралы мына деректер сақталады:</p>
+   <ul style="display:grid;gap:8px;padding-left:20px"><li>атыңыз, электрондық поштаңыз және шифрланған құпия сөзіңіз;</li><li>тіркелген күніңіз бен соңғы рет кірген уақытыңыз;</li><li>қай авторлар мен шығармаларды ашқаныңыз, сынақтардан алған ұпайыңыз;</li><li>үздіктер тақтасына қосылсаңыз, лақап атыңыз.</li></ul>
+   <p>Бұл деректерді тек сайт әкімшісі көреді. Олар сайтты жақсарту және оқырмандардың белсенділігін білу үшін ғана қолданылады, үшінші тұлғаларға берілмейді, жарнамаға пайдаланылмайды. Басқа оқырмандарға тек лақап атыңыз, атағыңыз бен ұпайыңыз көрінеді, оның өзі тақтаға өзіңіз қосылсаңыз ғана.</p>
+   <p>Аккаунтыңызды және барлық деректеріңізді өшіртуге болады: сайт әкімшісіне хабарласыңыз.</p>
+   <p class="note">Деректер Қазақстан Республикасының «Дербес деректер және оларды қорғау туралы» заңына сәйкес, сіздің келісіміңізбен өңделеді. Келісім тіркелу кезінде беріледі.</p>
+  </div></section>`}
+
+/* ---------- account ---------- */
+function drawAcct(){const el=$('acct');if(!SRV){el.innerHTML='';return}
+  if(!ME){el.innerHTML=`<button class="ink" data-auth="login">Кіру</button>`;return}
+  el.innerHTML=`<button class="me" id="meb" aria-haspopup="true" aria-expanded="false"><span class="av">${esc((ME.name||'?').trim()[0].toUpperCase())}</span><span>${esc(ME.name)}</span></button>
+   <div class="menu" id="menu" hidden><a href="#bilgir">Менің ұпайым</a>${ME.admin?'<a href="/admin">Әкімші панелі</a>':''}<button id="lo">Шығу</button></div>`;
+  $('meb').onclick=e=>{e.stopPropagation();const m=$('menu');m.hidden=!m.hidden;$('meb').setAttribute('aria-expanded',!m.hidden)};
+  $('lo').onclick=async()=>{try{await api('logout',{})}catch(e){}ME=null;P={s:{}};try{localStorage.removeItem(LK)}catch(e){}drawAcct();route();toast('Шықтыңыз')}}
+document.addEventListener('click',e=>{const m=$('menu');if(m&&!e.target.closest('#acct'))m.hidden=true;
+  const a=e.target.closest('[data-auth]');if(a){e.preventDefault();openAuth(a.dataset.auth)}});
+function openAuth(mode){
+  const w=document.createElement('div');w.className='modal';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
+  const draw=()=>{const reg=mode==='reg';w.innerHTML=`<form class="box" novalidate>
+    <div class="tabs"><button type="button" class="${reg?'':'on'}" data-m="login">Кіру</button><button type="button" class="${reg?'on':''}" data-m="reg">Тіркелу</button></div>
+    <h2>${reg?'Оқырман болып тіркелу':'Қош келдіңіз!'}</h2>
+    ${reg?'<label>Атыңыз<input name="name" autocomplete="name" required maxlength="60"></label>':''}
+    <label>Электрондық пошта<input name="email" type="email" autocomplete="email" required></label>
+    <label>Құпия сөз<input name="password" type="password" autocomplete="${reg?'new-password':'current-password'}" required minlength="${reg?8:1}"></label>
+    ${reg?'<label class="ck"><input type="checkbox" name="consent"><span>Атым, поштам және оқу тарихым (ашқан шығармаларым мен ұпайларым) сайт әкімшісіне көрінетінін білемін және келісемін. <a href="#privacy" target="_blank">Құпиялылық</a></span></label>':''}
+    <div class="er" id="aer" aria-live="polite"></div>
+    <button class="ink" type="submit">${reg?'Тіркелу':'Кіру'}</button>
+    <button type="button" id="acl">Жабу</button></form>`;
+    w.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;draw()});
+    w.querySelector('#acl').onclick=close;
+    const f=w.querySelector('form');f.querySelector('input').focus();
+    f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));d.consent=!!d.consent;const er=w.querySelector('#aer');er.textContent='';
+      const btn=f.querySelector('[type=submit]');btn.disabled=true;
+      try{const r=await api(reg?'register':'login',d);ME=r.user;await afterLogin();close();toast(reg?'Тіркелдіңіз! Қош келдіңіз, '+ME.name:'Қош келдіңіз, '+ME.name)}
+      catch(x){er.textContent=x.message}finally{btn.disabled=false}}};
+  const close=()=>{w.remove();removeEventListener('keydown',esck)};const esck=e=>{if(e.key==='Escape')close()};
+  w.onclick=e=>{if(e.target===w)close()};addEventListener('keydown',esck);draw();document.body.append(w)}
+async function afterLogin(){for(const[k,v]of Object.entries(ME.s||{}))P.s[k]=Math.max(P.s[k]??0,v);if(ME.nick&&!P.nick)P.nick=ME.nick;await saveP();drawAcct();if(location.hash==='#bilgir')renderRating()}
+
+/* ---------- search ---------- */
+$('q').oninput=()=>{const s=$('q').value.trim().toLowerCase(),r=$('qres');if(s.length<2){r.hidden=true;return}
+  const as=D.authors.filter(a=>a.n.toLowerCase().includes(s)).slice(0,5),ws=D.works.filter(w=>w.t.toLowerCase().includes(s)).slice(0,10);
+  r.innerHTML=as.map(a=>`<a href="#a-${a.id}"><b>${esc(a.n)}</b><small>Автор · ${esc(yrs(a))}</small></a>`).join('')+ws.map(w=>`<a href="#w-${w.id}"><b>${esc(w.t)}</b><small>${esc(AU[w.a].n)} · ${esc(w.g)}</small></a>`).join('')||'<p class="mute" style="padding:10px">Табылмады</p>';r.hidden=false};
+$('qres').onclick=e=>{if(e.target.closest('a')){$('qres').hidden=true;$('q').value=''}};
+document.addEventListener('click',e=>{if(!e.target.closest('.srch'))$('qres').hidden=true});
+$('q').onkeydown=e=>{if(e.key==='Escape'){$('qres').hidden=true;$('q').blur()}};
+
+/* ---------- boot ---------- */
+(async()=>{
+  try{const r=await fetch('data/index.json');D=await r.json()}catch(e){app.innerHTML='<div id="load">Деректер жүктелмеді. Бетті қайта ашыңыз.</div>';return}
+  const ord={};D.authors.forEach((a,i)=>ord[a.id]=i);D.works.sort((x,y)=>ord[x.a]-ord[y.a]||(x.o??1e9)-(y.o??1e9)||x.t.replace(/^[«"]/,'').localeCompare(y.t.replace(/^[«"]/,''),'kk',{numeric:true}));D.authors.forEach(a=>AU[a.id]=a);D.works.forEach(w=>WK[w.id]=w);route();
+})();
+(async()=>{
+  try{const r=await fetch('/api/me',{credentials:'same-origin'});if(r.ok){const j=await r.json();if(j&&'user' in j){SRV=true;ME=j.user;if(ME)await afterLogin();drawAcct();if(location.hash==='#bilgir')renderRating();{const h=decodeURIComponent(location.hash.slice(1));if(h.startsWith('a-'))track('author',h.slice(2));else if(h.startsWith('w-'))track('work',h.slice(2))}}}}catch(e){}
+})();
+(async()=>{
+  const c=window.claude;if(!c?.use)return;
+  const[d,u]=await Promise.all([c.use('db').catch(()=>null),c.use('user').catch(()=>null)]);
+  let id=null;try{id=u?await u.id():null}catch(e){}
+  if(!d||!id)return;db=d;uid=id;
+  try{const s=await db.doc('data/users/'+uid+'/quiz').get();if(s.exists){const r=s.data();for(const[k,v]of Object.entries(r.s||{}))P.s[k]=Math.max(P.s[k]??0,v);if(r.nick&&!P.nick)P.nick=r.nick}}catch(e){}
+  if(location.hash==='#bilgir')renderRating();
+})();
+}
+</script>
+</body>
+</html>
