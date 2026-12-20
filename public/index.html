@@ -49,7 +49,7 @@ nav a.on,nav a:hover{background:var(--soft)}
 .srch .res a{display:block;padding:10px 12px;border-radius:12px;text-decoration:none}
 .srch .res a:hover,.srch .res a:focus{background:var(--soft)}
 .srch .res small{display:block;color:var(--mute)}
-@media(max-width:760px){header .wrap{flex-wrap:wrap;gap:8px}nav{order:3;width:100%;overflow-x:auto}.srch{width:auto;flex:1}.logo span{display:none}}
+@media(max-width:760px){header .wrap{flex-wrap:wrap;gap:8px}nav{order:3;width:100%;overflow-x:auto;display:flex}nav a{white-space:nowrap;flex:none}nav [data-sug]{display:none}.acct .sugm{display:inline-flex!important}.srch{width:auto;flex:1}.logo span{display:none}}
 
 /* hero */
 .hero{color:#fff;position:relative;overflow:hidden;transition:background .5s}
@@ -201,7 +201,7 @@ footer{border-top:1px solid var(--line);padding:28px max(5vw,16px);font-size:14p
 footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 /* account */
 .acct{display:flex;align-items:center;gap:8px}.acct:empty{display:none}
-.acct button{min-height:40px;padding:0 16px;white-space:nowrap}
+.acct button{min-height:40px;padding:0 16px;white-space:nowrap}.acct .sugm{display:none;padding:0 12px}
 .acct .me{display:flex;align-items:center;gap:8px;max-width:180px}.acct .me span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .av{width:28px;height:28px;border-radius:50%;background:#1d3fc4;color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
 .menu{position:absolute;right:0;top:calc(100% + 8px);background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:6px;display:grid;min-width:200px;box-shadow:0 20px 40px -20px #0006;z-index:12}
@@ -495,8 +495,10 @@ function renderPrivacy(){
 
 /* ---------- account ---------- */
 function drawAcct(){const el=$('acct');if(!SRV){el.innerHTML='';return}
-  if(!ME){el.innerHTML=`<button class="ink" data-auth="login">Кіру</button>`;return}
-  el.innerHTML=`<button class="me" id="meb" aria-haspopup="true" aria-expanded="false"><span class="av">${esc((ME.name||'?').trim()[0].toUpperCase())}</span><span>${esc(ME.name)}</span></button>
+  if(!document.querySelector('nav [data-sug]')){const n=document.createElement('a');n.href='#';n.dataset.sug='';n.textContent='Мәтін ұсыну';document.querySelector('nav').append(n)}
+  const sm='<button class="sugm" data-sug="" aria-label="Мәтін ұсыну">+ Мәтін</button>';
+  if(!ME){el.innerHTML=sm+`<button class="ink" data-auth="login">Кіру</button>`;return}
+  el.innerHTML=sm+`<button class="me" id="meb" aria-haspopup="true" aria-expanded="false"><span class="av">${esc((ME.name||'?').trim()[0].toUpperCase())}</span><span>${esc(ME.name)}</span></button>
    <div class="menu" id="menu" hidden><a href="#bilgir">Менің ұпайым</a>${ME.admin?'<a href="/admin">Әкімші панелі</a>':''}<button id="lo">Шығу</button></div>`;
   $('meb').onclick=e=>{e.stopPropagation();const m=$('menu');m.hidden=!m.hidden;$('meb').setAttribute('aria-expanded',!m.hidden)};
   $('lo').onclick=async()=>{try{await api('logout',{})}catch(e){}ME=null;P={s:{}};try{localStorage.removeItem(LK)}catch(e){}drawAcct();route();toast('Шықтыңыз')}}
@@ -538,12 +540,13 @@ function wireOcr(root,ta){const inp=root.querySelector('.ocr input'),st=root.que
   inp.onchange=async()=>{const fs=[...inp.files];inp.value='';if(!fs.length)return;try{const t=await photosToText(fs,m=>st.textContent=m);ta.value=(ta.value.trim()?ta.value.trim()+'\n\n':'')+t;ta.dispatchEvent(new Event('input'))}catch(e){st.textContent='';toast(e.message)}}}
 async function openSuggest(kind,ref){
   if(!ME){openAuth('login');toast('Ұсыныс жіберу үшін кіріңіз');return}
-  let a=ref,w=null,cur='';
+  let a=ref,w=null,cur='';const pick=kind==='new'&&!ref;
   if(kind==='fix'){w=WK[ref];a=w.a;try{cur=(await getTexts(a))[ref].text}catch(e){}}
   const m=document.createElement('div');m.className='modal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
   m.innerHTML=`<form class="box" style="width:min(720px,100%)" novalidate>
    <h2>${kind==='fix'?'Түзету ұсыну':'Мәтін ұсыну'}</h2>
-   <p class="mute small">${esc(AU[a].n)}${w?' · '+esc(w.t):''}</p>
+   ${pick?`<label>Автор<select name="a" required><option value="">Авторды таңдаңыз</option>${D.authors.filter(x=>canSuggest(x.id)).map(x=>`<option value="${x.id}">${esc(x.n)}</option>`).join('')}</select></label>
+   <p class="note">Тізімде тек авторлық құқығы өткен авторлар бар.</p>`:`<p class="mute small">${esc(AU[a].n)}${w?' · '+esc(w.t):''}</p>`}
    ${kind==='new'?`<label>Шығарманың атауы<input name="t" maxlength="200" required></label><label>Жанры<select name="g" required><option value="">Таңдаңыз</option>${GENRES.map(g=>`<option>${g}</option>`).join('')}</select></label>`:''}
    ${ocrBlock()}
    <label>${kind==='fix'?'Түзетілген мәтін':'Шығарманың мәтіні'}<textarea name="text" rows="14" required>${esc(cur)}</textarea></label>
@@ -555,10 +558,11 @@ async function openSuggest(kind,ref){
   const close=()=>m.remove();m.querySelector('[data-x]').onclick=close;m.onclick=e=>{if(e.target===m)close()};
   f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));const er=f.querySelector('.er');er.textContent='';
     if(kind==='fix'&&d.text.trim()===cur.trim()){er.textContent='Мәтінге әлі өзгеріс енгізбедіңіз';return}
+    if(pick&&!d.a){er.textContent='Авторды таңдаңыз';return}
     const btn=f.querySelector('[type=submit]');btn.disabled=true;
-    try{await api('suggest',{kind,a,work_id:w?.id,...d});close();toast('Рахмет! Ұсынысыңыз әкімшіге жіберілді')}catch(x){er.textContent=x.message}finally{btn.disabled=false}};
-  document.body.append(m);(f.querySelector('input[name=t]')||ta).focus()}
-document.addEventListener('click',e=>{const s=e.target.closest('[data-sug]');if(s){e.preventDefault();openSuggest('new',s.dataset.sug)}
+    try{await api('suggest',{kind,a,work_id:w?.id,...d,...(pick?{a:d.a}:{})});close();toast('Рахмет! Ұсынысыңыз әкімшіге жіберілді')}catch(x){er.textContent=x.message}finally{btn.disabled=false}};
+  document.body.append(m);(f.querySelector('select[name=a]')||f.querySelector('input[name=t]')||ta).focus()}
+document.addEventListener('click',e=>{const s=e.target.closest('[data-sug]');if(s){e.preventDefault();openSuggest('new',s.dataset.sug||null)}
   const f=e.target.closest('[data-fix]');if(f){e.preventDefault();openSuggest('fix',f.dataset.fix)}});
 
 /* ---------- search ---------- */
