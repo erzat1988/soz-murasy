@@ -38,13 +38,21 @@ input{font:inherit;color:inherit;border:1.5px solid var(--line);border-radius:99
 .mute{color:var(--mute)}.scroll{overflow-x:auto}
 .ev{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 .back{margin-bottom:10px}
+textarea,select{font:inherit;color:inherit;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:10px 14px;width:100%}
+select{border-radius:999px;min-height:38px}textarea{line-height:1.5;resize:vertical}
+.form{display:grid;gap:12px;max-width:900px}.form label{display:grid;gap:6px;font-weight:500;font-size:14px}
+.form .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.pill{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:var(--red);color:#fff;font-size:12px;line-height:20px;text-align:center}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.er{color:var(--red);font-size:14px;min-height:1em}
 #gate{max-width:460px;margin:80px auto;padding:0 16px;display:grid;gap:14px;text-align:center}
 </style>
 </head>
 <body>
 <div id="gate" hidden></div>
 <div id="ui" hidden>
-<header><b>Сөз мұрасы · әкімші</b><nav><button data-tab="stats" class="on">Шолу</button><button data-tab="users">Оқырмандар</button><button data-tab="feed">Соңғы әрекеттер</button><a href="/"><button>Сайтқа</button></a></nav></header>
+<header><b>Сөз мұрасы · әкімші</b><nav><button data-tab="stats" class="on">Шолу</button><button data-tab="users">Оқырмандар</button><button data-tab="feed">Соңғы әрекеттер</button><button data-tab="works">Шығармалар</button><button data-tab="sug">Ұсыныстар <span id="pc"></span></button><a href="/"><button>Сайтқа</button></a></nav></header>
 <main id="main"></main>
 </div>
 <script>
@@ -69,7 +77,67 @@ function evText(e){const t=EV[e.type]||e.type;
 let tab='stats',users=[];
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));draw()});
 async function draw(){const m=$('main');m.innerHTML='<p class="mute">Жүктелуде…</p>';
-  try{if(tab==='stats')await drawStats(m);else if(tab==='users')await drawUsers(m);else await drawFeed(m)}catch(e){m.innerHTML=`<p>${esc(e.message)}</p>`}}
+  try{if(tab==='stats')await drawStats(m);else if(tab==='users')await drawUsers(m);else if(tab==='works')await drawWorks(m);else if(tab==='sug')await drawSug(m);else await drawFeed(m)}catch(e){m.innerHTML=`<p>${esc(e.message)}</p>`}
+  refreshCount()}
+async function refreshCount(){try{const c=await api('admin/counts');$('pc').innerHTML=c.pending?`<span class="pill">${c.pending}</span>`:''}catch(e){}}
+async function reloadIX(){try{const ix=await (await fetch('/data/index.json',{cache:'no-cache'})).json();IX={authors:{},works:{},list:ix.authors};ix.authors.forEach(a=>IX.authors[a.id]=a);ix.works.forEach(w=>IX.works[w.id]=w)}catch(e){}}
+let GEN=[];
+const FREE_FROM={spandiyar:'2027-01-01'};const open_=a=>!FREE_FROM[a]||new Date()>=new Date(FREE_FROM[a]);
+/* ---- photo to text: the image is only sent for recognition, never stored ---- */
+function shrink(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,2200/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(u);res(cv.toDataURL('image/jpeg',.88))};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Фото ашылмады'))};img.src=u})}
+function ocrUI(){return`<div class="row"><label style="display:inline-flex"><span class="tag" style="padding:8px 14px;cursor:pointer;font-size:14px">📷 Фотодан мәтін алу</span><input type="file" accept="image/*" multiple hidden id="ocrf"></label><span class="mute" id="ocrst"></span></div><p class="mute" style="font-size:13px">Фото сақталмайды: одан тек мәтін алынып, «Мәтін» өрісінің соңына қосылады.</p>`}
+function wireOCR(ta){const inp=$('ocrf'),st=$('ocrst');inp.onchange=async()=>{const fs=[...inp.files];inp.value='';let i=0;
+  try{for(const f of fs){i++;st.textContent=`${i}/${fs.length}-фото оқылып жатыр…`;const r=await api('ocr',{image:await shrink(f)});ta.value=(ta.value.trim()?ta.value.trim()+'\n\n':'')+r.text}st.textContent='Дайын. Мәтінді тексеріңіз.'}catch(e){st.textContent=e.message}}}
+function workForm(w,{title,submit,extra=''}){
+  const au=(IX.list||[]).filter(a=>a.id!=='folk'||true);
+  return`<form class="form" id="wf" novalidate><h1>${title}</h1>${extra}
+   <div class="two"><label>Автор<select name="a" required>${au.map(a=>`<option value="${a.id}" ${a.id===w.a?'selected':''} ${open_(a.id)?'':'disabled'}>${esc(a.n)}${open_(a.id)?'':' (2027 жылдан)'}</option>`).join('')}</select></label>
+   <label>Жанры<select name="g" required><option value="">Таңдаңыз</option>${GEN.map(g=>`<option ${g===w.g?'selected':''}>${g}</option>`).join('')}</select></label></div>
+   <label>Атауы<input name="t" value="${esc(w.t||'')}" maxlength="200" style="width:100%"></label>
+   ${ocrUI()}
+   <label>Мәтін<textarea name="text" rows="18">${esc(w.text||'')}</textarea></label>
+   <label>Түсініктемелер (әр жолға біреу)<textarea name="notes" rows="3">${esc((w.notes||[]).join('\n'))}</textarea></label>
+   <div class="two"><label>Дереккөздің аты<input name="sn" value="${esc(w.sn||'')}" placeholder="Мысалы: «Абай. Шығармалары», 1957" style="width:100%"></label>
+   <label>Дереккөз сілтемесі (міндетті емес)<input name="src" value="${esc(w.src||'')}" placeholder="https://…" style="width:100%"></label></div>
+   <label>Дереккөз туралы қосымша жазба (міндетті емес)<input name="sd" value="${esc(w.sd||'')}" placeholder="Мысалы: 45–52-беттер" style="width:100%"></label>
+   <div class="er" id="wer"></div><div class="row">${submit}</div></form>`}
+
+async function drawWorks(m){const r=await api('admin/works');GEN=r.genres;await reloadIX();const ws=r.works;
+  m.innerHTML=`<div class="row" style="justify-content:space-between"><h1>Шығармалар <span class="mute" style="font-size:18px">${ws.length}</span></h1><button class="on" id="nw">+ Жаңа шығарма</button></div>
+   <div class="row"><input id="wf2" type="search" placeholder="Атауы бойынша іздеу"><select id="wa" style="width:auto"><option value="">Барлық автор</option>${(IX.list||[]).map(a=>`<option value="${a.id}">${esc(a.n)}</option>`).join('')}</select></div>
+   <div class="panel scroll"><table><thead><tr><th>Атауы</th><th>Автор</th><th>Жанры</th><th class="num">Таңба</th><th>Өзгертілді</th></tr></thead><tbody id="wtb"></tbody></table></div>`;
+  const fill=()=>{const q=$('wf2').value.trim().toLowerCase(),a=$('wa').value;const l=ws.filter(w=>(!q||w.t.toLowerCase().includes(q))&&(!a||w.a===a)).slice(0,400);
+    $('wtb').innerHTML=l.map(w=>`<tr class="click" data-id="${esc(w.id)}"><td><b>${esc(w.t)}</b></td><td>${esc(aName(w.a))}</td><td>${esc(w.g)}</td><td class="num">${w.len}</td><td>${fmt(w.updated)}</td></tr>`).join('')||'<tr><td colspan="5" class="mute">Табылмады</td></tr>';
+    $('wtb').querySelectorAll('tr.click').forEach(tr=>tr.onclick=()=>editWork(m,tr.dataset.id))};
+  $('wf2').oninput=fill;$('wa').onchange=fill;fill();$('nw').onclick=()=>editWork(m,null)}
+async function editWork(m,id){if(!GEN.length)GEN=(await api('admin/works')).genres;if(!IX.list)await reloadIX();
+  const w=id?await api('admin/work/'+id):{a:'abai',g:'',t:'',text:'',notes:[]};
+  m.innerHTML=`<div><button class="back" id="bk">← Шығармалар</button></div>`+workForm(w,{title:id?'Шығарманы өзгерту':'Жаңа шығарма',
+    submit:`<button class="on" type="submit">Сақтау</button>${id?`<a href="/#w-${esc(id)}" target="_blank"><button type="button">Сайтта ашу</button></a><button type="button" class="red" id="dw">Өшіру</button>`:''}`});
+  $('bk').onclick=()=>drawWorks(m);wireOCR(document.querySelector('#wf textarea[name=text]'));
+  $('wf').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData($('wf')));if(id)d.id=id;$('wer').textContent='';
+    try{const r=await api('admin/work',d);await reloadIX();alert('Сақталды');editWork(m,r.id)}catch(x){$('wer').textContent=x.message}};
+  $('dw')&&($('dw').onclick=async()=>{if(!confirm(`«${w.t}» шығармасын сайттан өшіресіз бе?`))return;await api(`admin/work/${id}/delete`,{});drawWorks(m)})}
+
+async function drawSug(m,st='pending'){const l=await api('admin/suggestions?status='+st);await reloadIX();
+  const L={pending:'Қаралмаған',approved:'Қабылданған',rejected:'Қабылданбаған'};
+  m.innerHTML=`<h1>Оқырман ұсыныстары</h1><div class="row">${Object.entries(L).map(([k,v])=>`<button data-st="${k}" class="${k===st?'on':''}">${v}</button>`).join('')}</div>
+   <div class="panel scroll"><table><thead><tr><th>Түрі</th><th>Автор / шығарма</th><th>Оқырман</th><th>Келген уақыты</th></tr></thead><tbody>${l.map(s=>`<tr class="click" data-id="${s.id}"><td>${s.kind==='fix'?'Түзету':'Жаңа мәтін'}</td><td><b>${esc(aName(s.a))}</b><br><span class="mute">${esc(s.kind==='fix'?(s.wt||s.work_id):s.t)}</span></td><td>${esc(s.uname||'өшірілген')}</td><td>${fmt(s.created)}</td></tr>`).join('')||'<tr><td colspan="4" class="mute">Ұсыныс жоқ</td></tr>'}</tbody></table></div>`;
+  m.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>drawSug(m,b.dataset.st));
+  m.querySelectorAll('tr.click').forEach(tr=>tr.onclick=()=>openSug(m,l.find(x=>x.id==tr.dataset.id),st))}
+async function openSug(m,s,st){if(!GEN.length)GEN=(await api('admin/works')).genres;
+  let cur=null;if(s.kind==='fix')try{cur=await api('admin/work/'+s.work_id)}catch(e){}
+  const w=s.kind==='fix'&&cur?{...cur,text:s.text}:{a:s.a,g:s.g,t:s.t,text:s.text,notes:[],sn:'Оқырман ұсынған',sd:s.comment?'Оқырманның жазбасы: '+s.comment:''};
+  const info=`<div class="panel"><b>${s.kind==='fix'?'Түзету ұсынысы':'Жаңа мәтін'}</b> · ${esc(s.uname||'өшірілген')} ${s.uemail?`(${esc(s.uemail)})`:''} · ${fmt(s.created)}${s.comment?`<p style="margin-top:8px">Оқырманның жазбасы: ${esc(s.comment)}</p>`:''}
+    ${cur?`<details style="margin-top:10px"><summary>Қазіргі мәтінді көру</summary><textarea rows="12" readonly style="margin-top:8px">${esc(cur.text)}</textarea></details>`:''}</div>`;
+  const pend=s.status==='pending';
+  m.innerHTML=`<div><button class="back" id="bk">← Ұсыныстар</button></div>`+workForm(w,{title:pend?'Ұсынысты тексеру':'Ұсыныс',extra:info,
+    submit:pend?`<button class="green" type="submit">Қабылдап, сайтқа қосу</button><button type="button" class="red" id="rj">Қабылдамау</button>`:(s.result?`<a href="/#w-${esc(s.result)}" target="_blank"><button type="button">Сайтта ашу</button></a>`:'')});
+  $('bk').onclick=()=>drawSug(m,st);wireOCR(document.querySelector('#wf textarea[name=text]'));
+  if(s.kind==='fix'){const sel=document.querySelector('#wf select[name=a]');sel.disabled=true}
+  $('wf').onsubmit=async e=>{e.preventDefault();if(!pend)return;const d=Object.fromEntries(new FormData($('wf')));d.a=d.a||s.a;$('wer').textContent='';
+    try{const r=await api(`admin/suggestion/${s.id}/approve`,{work:d});alert('Қабылданды, сайтқа қосылды');drawSug(m,'pending');refreshCount()}catch(x){$('wer').textContent=x.message}};
+  $('rj')&&($('rj').onclick=async()=>{if(!confirm('Бұл ұсынысты қабылдамайсыз ба?'))return;await api(`admin/suggestion/${s.id}/reject`,{});drawSug(m,'pending');refreshCount()})}
 
 async function drawStats(m){const s=await api('admin/stats');
   const days=[...Array(30)].map((_,i)=>{const d=Math.floor(Date.now()/86400000-29+i)*86400;return{d,u:(s.daily.find(x=>x.d===d)||{}).u||0}});
@@ -110,7 +178,7 @@ async function drawFeed(m){const ev=await api('admin/events');
   m.querySelectorAll('[data-u]').forEach(a=>a.onclick=ev=>{ev.preventDefault();drawUser(m,+a.dataset.u)})}
 
 (async()=>{
-  try{const ix=await (await fetch('/data/index.json')).json();ix.authors.forEach(a=>IX.authors[a.id]=a);ix.works.forEach(w=>IX.works[w.id]=w)}catch(e){}
+  await reloadIX();
   let me=null;try{me=(await api('me')).user}catch(e){}
   if(!me||!me.admin){const g=$('gate');g.hidden=false;g.innerHTML=me?`<h1>Рұқсат жоқ</h1><p class="mute">Бұл бет тек сайт әкімшісіне арналған.</p><a href="/"><button>Сайтқа оралу</button></a>`:`<h1>Әкімші панелі</h1><p class="mute">Алдымен сайтқа әкімші поштасымен кіріңіз.</p><a href="/#bilgir"><button class="on">Сайтқа өтіп кіру</button></a>`;return}
   $('ui').hidden=false;draw();

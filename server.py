@@ -1,5 +1,6 @@
 """Сөз мұрасы: static site + reader accounts + admin API. Python stdlib only."""
-import gzip, hashlib, hmac, json, mimetypes, os, re, secrets, sqlite3, threading, time
+import base64, gzip, hashlib, hmac, json, mimetypes, os, re, secrets, sqlite3, subprocess, threading, time
+import works as W
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
@@ -9,7 +10,9 @@ ADMIN_EMAILS = {e.strip().lower() for e in os.environ.get('ADMIN_EMAIL', '').spl
 PORT = int(os.environ.get('PORT', '10000'))
 SESSION_DAYS = 60
 EMAIL_RE = re.compile(r'^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,}$')
-EVENT_TYPES = {'login', 'register', 'logout', 'author', 'work', 'quiz', 'page'}
+EVENT_TYPES = {'login', 'register', 'logout', 'author', 'work', 'quiz', 'page', 'suggest'}
+OCR_SEM = threading.Semaphore(1)
+OCR_LANGS = os.environ.get('OCR_LANGS', 'kaz+rus')
 
 _local = threading.local()
 
@@ -39,6 +42,7 @@ def init_db():
     CREATE INDEX IF NOT EXISTS ev_at ON events(at);
     ''')
     c.commit()
+    W.init(c, ROOT)
 
 def hash_pw(pw, salt=None):
     salt = salt or secrets.token_hex(16)
@@ -109,7 +113,7 @@ class H(BaseHTTPRequestHandler):
 
     def body(self):
         n = int(self.headers.get('Content-Length') or 0)
-        if n > 200_000:
+        if n > (12_000_000 if self.path.startswith('/api/ocr') else 2_000_000):
             return None
         try:
             return json.loads(self.rfile.read(n) or b'{}')
@@ -170,8 +174,28 @@ class H(BaseHTTPRequestHandler):
         return self.api_post(p, b)
 
     # ---------- static ----------
+    def dynamic(self, body):
+        etag = f'"w{W.version()}-{len(body)}"'
+        if self.headers.get('If-None-Match') == etag:
+            self.send_response(304); self.send_header('ETag', etag); self.send_header('Content-Length', '0'); self.end_headers(); return
+        hdr = {'Cache-Control': 'no-cache', 'ETag': etag}
+        if 'gzip' in (self.headers.get('Accept-Encoding') or ''):
+            key = ('dyn', etag)
+            data = _gz.get(key)
+            if data is None:
+                data = gzip.compress(body, 6); _gz[key] = data
+            hdr['Content-Encoding'] = 'gzip'; hdr['Vary'] = 'Accept-Encoding'
+            body = data
+        self.send(200, body, 'application/json; charset=utf-8', hdr)
+
     def static(self, path):
         if path == '/': path = '/index.html'
+        if path == '/data/index.json':
+            return self.dynamic(W.index_json(db(), ROOT))
+        m = re.match(r'^/data/t-([a-z0-9]+)\.json$', path)
+        if m:
+            if m.group(1) not in W.author_ids(ROOT): return self.send(404, 'Табылмады', 'text/plain; charset=utf-8')
+            return self.dynamic(W.texts_json(db(), m.group(1)))
         full = os.path.realpath(os.path.join(ROOT, path.lstrip('/')))
         if not full.startswith(ROOT + os.sep) or not os.path.isfile(full):
             return self.send(404, 'Табылмады', 'text/plain; charset=utf-8')
@@ -270,6 +294,49 @@ class H(BaseHTTPRequestHandler):
             c.execute('UPDATE users SET scores=?,pts=?,n=?,nick=? WHERE id=?', (json.dumps(old), pts, len(old), nick, u['id']))
             c.commit()
             return self.send(200, {'ok': True, 's': old, 'nick': nick})
+        if path == '/api/ocr':
+            lim = 300 if u['admin'] else 40
+            if not rate_ok('ocr:%d' % u['id'], lim, 3600): return self.err(429, 'Бір сағатта тым көп фото жібердіңіз. Біраздан кейін қайталаңыз.')
+            try:
+                img = base64.b64decode(str(b.get('image', '')).split(',')[-1], validate=True)
+            except Exception:
+                return self.err(400, 'Фото оқылмады')
+            if len(img) < 1000 or not (img[:3] == b'\xff\xd8\xff' or img[:8] == b'\x89PNG\r\n\x1a\n'):
+                return self.err(400, 'Тек JPEG немесе PNG фото қабылданады')
+            # The image stays in memory only: it is piped to tesseract and never written to disk or stored.
+            if not OCR_SEM.acquire(timeout=60): return self.err(503, 'Сервер бос емес, қайталап көріңіз')
+            try:
+                r = subprocess.run(['tesseract', 'stdin', 'stdout', '-l', OCR_LANGS], input=img, capture_output=True, timeout=120)
+            except Exception:
+                return self.err(500, 'Мәтін танылмады')
+            finally:
+                OCR_SEM.release()
+                del img
+            text = W.clean_text(r.stdout.decode('utf-8', 'replace'))
+            if not text: return self.err(422, 'Фотодан мәтін табылмады. Анығырақ түсіріп көріңіз.')
+            return self.send(200, {'text': text})
+        if path == '/api/suggest':
+            kind = b.get('kind')
+            if kind not in ('new', 'fix'): return self.err(400, 'bad kind')
+            if not rate_ok('sug:%d' % u['id'], 30, 86400): return self.err(429, 'Бүгінге ұсыныс жеткілікті. Ертең жалғастырыңыз.')
+            a = str(b.get('a', ''))
+            wid = None
+            if kind == 'fix':
+                row = c.execute('SELECT id,a FROM works WHERE id=?', (str(b.get('work_id', '')),)).fetchone()
+                if not row: return self.err(404, 'Шығарма табылмады')
+                wid, a = row['id'], row['a']
+            if a not in W.author_ids(ROOT): return self.err(400, 'Авторды таңдаңыз')
+            if not W.author_open(a): return self.err(400, 'Бұл автордың шығармалары әлі авторлық құқықпен қорғалған')
+            text = W.clean_text(b.get('text'))
+            if len(text) < 20: return self.err(400, 'Мәтін тым қысқа')
+            t = str(b.get('t', '')).strip()[:200]
+            g = str(b.get('g', '')).strip()
+            if kind == 'new' and (not t or g not in W.GENRES): return self.err(400, 'Атауы мен жанрын толтырыңыз')
+            c.execute('INSERT INTO suggestions(uid,kind,a,work_id,t,g,text,comment,created) VALUES(?,?,?,?,?,?,?,?,?)',
+                      (u['id'], kind, a, wid, t, g if g in W.GENRES else '', text, str(b.get('comment', '')).strip()[:1000], now()))
+            c.commit()
+            self.log_event(u['id'], 'suggest', wid or a, kind)
+            return self.send(200, {'ok': True})
         if path.startswith('/api/admin/'):
             if not u['admin']: return self.err(403, 'forbidden')
             return self.admin_post(path, b, u)
@@ -307,6 +374,22 @@ class H(BaseHTTPRequestHandler):
             ev = c.execute('SELECT type,ref,meta,at FROM events WHERE uid=? ORDER BY at DESC LIMIT 500', (uid,)).fetchall()
             d = dict(u); d['scores'] = json.loads(d['scores'] or '{}')
             return self.send(200, {'user': d, 'events': [dict(r) for r in ev]})
+        if path == '/api/admin/works':
+            rows = c.execute('SELECT id,a,t,g,length(text) len,updated,by_uid FROM works ORDER BY updated DESC').fetchall()
+            return self.send(200, {'works': [dict(r) for r in rows], 'genres': W.GENRES})
+        m = re.match(r'^/api/admin/work/([a-z0-9-]+)$', path)
+        if m:
+            r = c.execute('SELECT * FROM works WHERE id=?', (m.group(1),)).fetchone()
+            if not r: return self.err(404, 'not found')
+            d = dict(r); d['notes'] = json.loads(d['notes'] or '[]'); d['quiz'] = json.loads(d['quiz'] or '[]')
+            return self.send(200, d)
+        if path == '/api/admin/suggestions':
+            st = (q.get('status') or ['pending'])[0]
+            rows = c.execute('''SELECT s.*, u.name uname, u.email uemail, w.t wt FROM suggestions s LEFT JOIN users u ON u.id=s.uid
+                LEFT JOIN works w ON w.id=s.work_id WHERE s.status=? ORDER BY s.created DESC LIMIT 300''', (st,)).fetchall()
+            return self.send(200, [dict(r) for r in rows])
+        if path == '/api/admin/counts':
+            return self.send(200, {'pending': c.execute("SELECT COUNT(*) FROM suggestions WHERE status='pending'").fetchone()[0]})
         if path == '/api/admin/events':
             ev = c.execute('SELECT e.type,e.ref,e.meta,e.at,u.id uid,u.name FROM events e JOIN users u ON u.id=e.uid ORDER BY e.at DESC LIMIT 300').fetchall()
             return self.send(200, [dict(r) for r in ev])
@@ -314,6 +397,32 @@ class H(BaseHTTPRequestHandler):
 
     def admin_post(self, path, b, me):
         c = db()
+        if path == '/api/admin/work':
+            wid, e = W.save_work(c, ROOT, b, me['id'])
+            if e: return self.err(400, e)
+            return self.send(200, {'ok': True, 'id': wid})
+        m = re.match(r'^/api/admin/work/([a-z0-9-]+)/delete$', path)
+        if m:
+            c.execute('DELETE FROM works WHERE id=?', (m.group(1),)); c.commit(); W.bump()
+            return self.send(200, {'ok': True})
+        m = re.match(r'^/api/admin/suggestion/(\d+)/(approve|reject)$', path)
+        if m:
+            sid, act = int(m.group(1)), m.group(2)
+            s_ = c.execute("SELECT * FROM suggestions WHERE id=? AND status='pending'", (sid,)).fetchone()
+            if not s_: return self.err(404, 'Ұсыныс табылмады немесе қаралып қойған')
+            result = ''
+            if act == 'approve':
+                d = dict(b.get('work') or {})
+                if s_['kind'] == 'fix': d['id'] = s_['work_id']
+                else: d.pop('id', None)
+                if not d.get('sn'): d['sn'] = 'Оқырман ұсынған'
+                wid, e = W.save_work(c, ROOT, d, s_['uid'])
+                if e: return self.err(400, e)
+                result = wid
+            c.execute('UPDATE suggestions SET status=?,decided=?,decided_by=?,result=? WHERE id=?',
+                      ('approved' if act == 'approve' else 'rejected', now(), me['id'], result, sid))
+            c.commit()
+            return self.send(200, {'ok': True, 'id': result})
         m = re.match(r'^/api/admin/user/(\d+)/(block|unblock|delete)$', path)
         if not m: return self.err(404, 'not found')
         uid, act = int(m.group(1)), m.group(2)

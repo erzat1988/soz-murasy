@@ -212,6 +212,8 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 .modal h2{font-size:26px}.modal label{display:grid;gap:6px;font-weight:500;font-size:14px}
 .modal .tabs{display:flex;gap:6px;background:var(--soft);border-radius:999px;padding:4px}.modal .tabs button{flex:1;min-height:38px;background:none}.modal .tabs button.on{background:var(--bg);box-shadow:0 1px 3px #0002}
 .modal .ck{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;font-weight:400}.modal .ck input{width:20px;height:20px;min-height:0;margin-top:2px}
+.modal textarea,.modal select{font:inherit;font-size:16px;color:inherit;border:1.5px solid var(--line);border-radius:16px;background:var(--bg);padding:10px 14px;width:100%}.modal select{border-radius:999px;min-height:44px}.modal textarea{line-height:1.5;resize:vertical}
+.ocr label.chip{border-radius:999px;padding:0 16px;min-height:40px}
 .modal .er{color:#c0392b;font-size:14px;min-height:1em}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:15px;z-index:20;max-width:calc(100% - 32px)}
 #load{padding:80px 16px;text-align:center;color:var(--mute)}
@@ -397,10 +399,10 @@ function renderAuthor(id){
   app.innerHTML=`<section class="band ahero ${dk?'dark':''}" style="background:${c}"><div class="scn">${scene(a.e,c)}</div><div class="wrap">${PH[id]?`<div>${photo(id,PH[id])}<div class="cap">${ART[id]?ART[id]:`<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(PHSRC[id])}" target="_blank" rel="noopener">Фото: Wikimedia Commons</a>`}</div></div>`:heroMono(a.n,c,dk)}<div>
     <div class="crumb"><a href="#e-${a.e}">${esc(e.n)}</a></div><h1>${esc(a.n)}</h1>${a.b?`<div class="yrs">${esc(yrs(a))}</div>`:''}<p class="bio">${esc(a.bio)}</p></div></div></section>
    <section class="band" style="--c:${c}"><div class="wrap" style="display:grid;gap:20px">
-    ${ws.length?`<div class="row" style="justify-content:space-between"><h2>Шығармалары <span class="mute" style="font-weight:500">${ws.length}</span></h2><input id="wq" type="search" placeholder="Шығарма іздеу" style="max-width:280px" aria-label="Шығарма іздеу"></div>
+    ${ws.length?`<div class="row" style="justify-content:space-between"><h2>Шығармалары <span class="mute" style="font-weight:500">${ws.length}</span></h2><div class="row" style="gap:8px">${SRV&&canSuggest(id)?`<button class="chip" data-sug="${id}">+ Мәтін ұсыну</button>`:''}<input id="wq" type="search" placeholder="Шығарма іздеу" style="max-width:280px" aria-label="Шығарма іздеу"></div></div>
      ${gs.length>1?`<div class="chips" id="gch">${['',...gs].map(g=>`<button class="chip ${g===''?'on':''}" data-g="${esc(g)}">${g?esc(g):'Барлығы'}</button>`).join('')}</div>`:''}
      <div class="wl" id="wl"></div>`
-    :`<div class="empty"><h3>Мәтіндер жақында қосылады</h3><p class="mute">Бұл автордың шығармалары ашық дереккөздерден әлі табылмады. Мұра біртіндеп толығып жатыр.</p><a href="#e-${a.e}"><button class="ink">Дәуірдің басқа авторлары</button></a></div>`}
+    :`<div class="empty"><h3>Мәтіндер жақында қосылады</h3><p class="mute">Бұл автордың шығармалары ашық дереккөздерден әлі табылмады. Мұра біртіндеп толығып жатыр.</p><div class="row" style="gap:8px;justify-content:center">${SRV&&canSuggest(id)?`<button class="ink" data-sug="${id}">Мәтін ұсыну</button>`:''}<a href="#e-${a.e}"><button${SRV&&canSuggest(id)?'':' class="ink"'}>Дәуірдің басқа авторлары</button></a></div>${SRV&&canSuggest(id)?'<p class="note" style="margin:12px auto 0">Қолыңызда осы автордың кітабы болса, мәтінін қойыңыз немесе бетін суретке түсіріп жіберіңіз. Әкімші тексерген соң сайтқа қосылады.</p>':''}</div>`}
    </div></section>`;
   if(ws.length){const draw=()=>{const s=($('wq').value||'').trim().toLowerCase();const l=ws.filter(w=>(!gF||w.g===gF)&&(!s||w.t.toLowerCase().includes(s)));
       $('wl').innerHTML=l.map(w=>`<a href="#w-${w.id}"><b>${esc(w.t)}</b><small>${esc(w.g)}${w.q?(P.s[w.id]!=null?` · <span class="ok">✓ ${P.s[w.id]}/${w.q}</span>`:` · ${w.q} сұрақ`):''}</small></a>`).join('')||'<p class="mute">Табылмады.</p>'};
@@ -417,7 +419,8 @@ async function renderWork(id){
   $('wbody').innerHTML=`<div class="meta"><a href="#a-${a.id}">← ${esc(a.n)}</a><div class="row fs"><span class="mute small">${esc(w.g)}</span><button id="fd" aria-label="Қаріпті кішірейту">A−</button><button id="fu" aria-label="Қаріпті үлкейту">A+</button></div></div>
     <h1 style="margin-bottom:28px">${esc(w.t)}</h1><article id="art"></article>
     ${t.notes.length?`<div class="notes"><b>${t.sn==='Абай әлемі'?'Сөздік':'Түсініктемелер'}</b><ol${t.sn==='Абай әлемі'?' style="list-style:none;padding-left:0"':''}>${t.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ol></div>`:''}
-    <p class="src">Дереккөз: ${t.sn?`<a href="${esc(t.src)}" target="_blank" rel="noopener">${esc(t.sn)}</a>.${t.sn==='Абай әлемі'?' Сөздік пен тақырып атаулары сол сайттан алынды.':' Сканерленген кітаптың мәтіні, танылған мәтінде қате болуы мүмкін.'}`:`<a href="${esc(t.src)}" target="_blank" rel="noopener">Уикиқайнар</a> (CC BY-SA 4.0). Мәтін түпнұсқадан өзгертілмей алынды.`}</p>
+    <p class="src">Дереккөз: ${t.sn?`${t.src?`<a href="${esc(t.src)}" target="_blank" rel="noopener">${esc(t.sn)}</a>`:esc(t.sn)}.${t.sd?' '+esc(t.sd):t.sn==='Абай әлемі'?' Сөздік пен тақырып атаулары сол сайттан алынды.':t.sn==='Оқырман ұсынған'?' Мәтінді оқырман ұсынып, әкімші тексерді.':' Сканерленген кітаптың мәтіні, танылған мәтінде қате болуы мүмкін.'}`:`<a href="${esc(t.src)}" target="_blank" rel="noopener">Уикиқайнар</a> (CC BY-SA 4.0). Мәтін түпнұсқадан өзгертілмей алынды.`}</p>
+    ${SRV?`<p class="src" style="margin-top:6px"><a href="#" data-fix="${id}">Мәтінде қате бар ма? Түзету ұсыныңыз</a></p>`:''}
     ${t.quiz.length?`<div class="quiz ${dk?'dark':''}" id="quiz"></div>`:''}
     <div class="pn">${pv?`<a href="#w-${pv.id}"><small>← Алдыңғы</small><b>${esc(pv.t)}</b></a>`:'<span></span>'}${nx?`<a href="#w-${nx.id}"><small>Келесі →</small><b>${esc(nx.t)}</b></a>`:'<span></span>'}</div>`;
   const art=$('art');art.innerHTML=esc(t.text).replace(/\[(\d+)\]/g,'<sup>$1</sup>');art.style.setProperty('--fs',fs+'px');
@@ -522,6 +525,42 @@ function openAuth(mode){
   w.onclick=e=>{if(e.target===w)close()};addEventListener('keydown',esck);draw();document.body.append(w)}
 async function afterLogin(){for(const[k,v]of Object.entries(ME.s||{}))P.s[k]=Math.max(P.s[k]??0,v);if(ME.nick&&!P.nick)P.nick=ME.nick;await saveP();drawAcct();if(location.hash==='#bilgir')renderRating()}
 
+/* ---------- suggestions ---------- */
+const GENRES=['Өлең','Поэма','Дастан','Толғау','Айтыс','Батырлар жыры','Қара сөз','Мысал','Әңгіме','Повесть','Роман','Ертегі','Аңыз','Мақал-мәтел','Мақала','Пьеса','Басқа'];
+const FREE_FROM={spandiyar:'2027-01-01'};
+const canSuggest=a=>!FREE_FROM[a]||new Date()>=new Date(FREE_FROM[a]);
+function shrink(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,2200/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);
+  const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(u);res(cv.toDataURL('image/jpeg',.88))};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Фото ашылмады'))};img.src=u})}
+async function photosToText(files,status){const out=[];let i=0;for(const f of files){i++;status(`${i}/${files.length}-фото оқылып жатыр…`);const r=await api('ocr',{image:await shrink(f)});out.push(r.text)}status('');return out.join('\n\n')}
+function ocrBlock(){return`<div class="ocr"><label class="chip" style="display:inline-flex;align-items:center;cursor:pointer;width:max-content">📷 Фотодан мәтін алу<input type="file" accept="image/*" multiple hidden></label>
+  <span class="small mute" data-st></span><p class="note" style="margin-top:6px">Фото сайтқа сақталмайды: одан тек мәтін алынып, төмендегі өріске қойылады. Танылған мәтінді тексеріп, қателерін түзетіңіз.</p></div>`}
+function wireOcr(root,ta){const inp=root.querySelector('.ocr input'),st=root.querySelector('[data-st]');
+  inp.onchange=async()=>{const fs=[...inp.files];inp.value='';if(!fs.length)return;try{const t=await photosToText(fs,m=>st.textContent=m);ta.value=(ta.value.trim()?ta.value.trim()+'\n\n':'')+t;ta.dispatchEvent(new Event('input'))}catch(e){st.textContent='';toast(e.message)}}}
+async function openSuggest(kind,ref){
+  if(!ME){openAuth('login');toast('Ұсыныс жіберу үшін кіріңіз');return}
+  let a=ref,w=null,cur='';
+  if(kind==='fix'){w=WK[ref];a=w.a;try{cur=(await getTexts(a))[ref].text}catch(e){}}
+  const m=document.createElement('div');m.className='modal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+  m.innerHTML=`<form class="box" style="width:min(720px,100%)" novalidate>
+   <h2>${kind==='fix'?'Түзету ұсыну':'Мәтін ұсыну'}</h2>
+   <p class="mute small">${esc(AU[a].n)}${w?' · '+esc(w.t):''}</p>
+   ${kind==='new'?`<label>Шығарманың атауы<input name="t" maxlength="200" required></label><label>Жанры<select name="g" required><option value="">Таңдаңыз</option>${GENRES.map(g=>`<option>${g}</option>`).join('')}</select></label>`:''}
+   ${ocrBlock()}
+   <label>${kind==='fix'?'Түзетілген мәтін':'Шығарманың мәтіні'}<textarea name="text" rows="14" required>${esc(cur)}</textarea></label>
+   <label>${kind==='fix'?'Не түзеттіңіз?':'Мәтін қайдан алынды? (кітаптың аты, жылы, беті)'}<input name="comment" maxlength="1000"></label>
+   <p class="note">Тек авторлық құқығы өткен авторлардың шығармалары қабылданады. Ұсынысыңызды әкімші тексереді.</p>
+   <div class="er" aria-live="polite"></div>
+   <button class="ink" type="submit">Жіберу</button><button type="button" data-x>Жабу</button></form>`;
+  const f=m.querySelector('form'),ta=f.querySelector('textarea');wireOcr(f,ta);
+  const close=()=>m.remove();m.querySelector('[data-x]').onclick=close;m.onclick=e=>{if(e.target===m)close()};
+  f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));const er=f.querySelector('.er');er.textContent='';
+    if(kind==='fix'&&d.text.trim()===cur.trim()){er.textContent='Мәтінге әлі өзгеріс енгізбедіңіз';return}
+    const btn=f.querySelector('[type=submit]');btn.disabled=true;
+    try{await api('suggest',{kind,a,work_id:w?.id,...d});close();toast('Рахмет! Ұсынысыңыз әкімшіге жіберілді')}catch(x){er.textContent=x.message}finally{btn.disabled=false}};
+  document.body.append(m);(f.querySelector('input[name=t]')||ta).focus()}
+document.addEventListener('click',e=>{const s=e.target.closest('[data-sug]');if(s){e.preventDefault();openSuggest('new',s.dataset.sug)}
+  const f=e.target.closest('[data-fix]');if(f){e.preventDefault();openSuggest('fix',f.dataset.fix)}});
+
 /* ---------- search ---------- */
 $('q').oninput=()=>{const s=$('q').value.trim().toLowerCase(),r=$('qres');if(s.length<2){r.hidden=true;return}
   const as=D.authors.filter(a=>a.n.toLowerCase().includes(s)).slice(0,5),ws=D.works.filter(w=>w.t.toLowerCase().includes(s)).slice(0,10);
@@ -536,7 +575,7 @@ $('q').onkeydown=e=>{if(e.key==='Escape'){$('qres').hidden=true;$('q').blur()}};
   const ord={};D.authors.forEach((a,i)=>ord[a.id]=i);D.works.sort((x,y)=>ord[x.a]-ord[y.a]||(x.o??1e9)-(y.o??1e9)||x.t.replace(/^[«"]/,'').localeCompare(y.t.replace(/^[«"]/,''),'kk',{numeric:true}));D.authors.forEach(a=>AU[a.id]=a);D.works.forEach(w=>WK[w.id]=w);route();
 })();
 (async()=>{
-  try{const r=await fetch('/api/me',{credentials:'same-origin'});if(r.ok){const j=await r.json();if(j&&'user' in j){SRV=true;ME=j.user;if(ME)await afterLogin();drawAcct();if(location.hash==='#bilgir')renderRating();{const h=decodeURIComponent(location.hash.slice(1));if(h.startsWith('a-'))track('author',h.slice(2));else if(h.startsWith('w-'))track('work',h.slice(2))}}}}catch(e){}
+  try{const r=await fetch('/api/me',{credentials:'same-origin'});if(r.ok){const j=await r.json();if(j&&'user' in j){SRV=true;ME=j.user;if(ME)await afterLogin();drawAcct();route()}}}catch(e){}
 })();
 (async()=>{
   const c=window.claude;if(!c?.use)return;
